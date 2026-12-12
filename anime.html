@@ -113,11 +113,11 @@
     .seasons-box, .episodes-box, .player-box { padding: 18px; margin-top: 16px; display: none; }
     .seasons-list { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
     .episodes-list {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-      gap: 10px; margin-top: 12px;
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(125px, 1fr));
+      gap: 9px; margin-top: 12px; max-height: 520px; overflow-y: auto; padding-left: 4px;
     }
     .ep-btn {
-      padding: 10px 12px; border-radius: 11px; border: 1px solid rgba(255, 255, 255, 0.26);
+      padding: 10px 8px; border-radius: 11px; border: 1px solid rgba(255, 255, 255, 0.26);
       background: rgba(75, 85, 99, 0.55); color: #ffffff; font-size: 13px; font-weight: 700;
       cursor: pointer; text-align: center;
     }
@@ -158,7 +158,7 @@
     <div class="glass-box top-bar">
       <div>
         <h1>قسم الأنمي</h1>
-        <p>بحث مباشر → مواسم وأجزاء → حلقات متحدثة تلقائياً → تفاصيل ومشغل</p>
+        <p>بحث مباشر → مواسم وأجزاء → جميع الحلقات بلا حدود → بيانات ومشغل</p>
       </div>
       <div class="nav-group">
         <a class="gray-btn" href="./manga.html">قسم المانغا</a>
@@ -176,7 +176,7 @@
         <button type="button" class="tag-btn" onclick="quickAnimeSearch('Naruto')">Naruto</button>
         <button type="button" class="tag-btn" onclick="quickAnimeSearch('Attack on Titan')">Attack on Titan</button>
         <button type="button" class="tag-btn" onclick="quickAnimeSearch('Demon Slayer')">Demon Slayer</button>
-        <button type="button" class="tag-btn" onclick="quickAnimeSearch('Solo Leveling')">Solo Leveling</button>
+        <button type="button" class="tag-btn" onclick="quickAnimeSearch('One Piece')">One Piece</button>
       </div>
       <div class="status" id="animeStatus">جاري مزامنة الأنميات والحلقات...</div>
     </div>
@@ -199,7 +199,7 @@
         <video id="animeVideoPlayer" controls playsinline></video>
       </div>
       <div class="custom-stream-row">
-        <input type="url" id="customStreamInput" placeholder="ضع رابط فيديو مباشر (.mp4 / .m3u8) لتشغيله هنا..." />
+        <input type="url" id="customStreamInput" placeholder="لو معاك رابط فيديو مباشر (.mp4 / .m3u8) حطه هنا..." />
         <button type="button" class="gray-btn" onclick="playCustomStream()">تشغيل الرابط</button>
         <a id="externalSourceLink" class="gray-btn" href="#" target="_blank" rel="noopener">فتح المصدر</a>
       </div>
@@ -239,7 +239,7 @@
       { id: "a-2", title: "Naruto", episodes: 220, rating: "8.0", image: "", url: "https://kitsu.io/anime/naruto" },
       { id: "a-3", title: "Attack on Titan", episodes: 25, rating: "8.8", image: "", url: "https://kitsu.io/anime/shingeki-no-kyojin" },
       { id: "a-4", title: "Demon Slayer: Kimetsu no Yaiba", episodes: 26, rating: "8.5", image: "", url: "https://kitsu.io/anime/kimetsu-no-yaiba" },
-      { id: "a-5", title: "Solo Leveling", episodes: 12, rating: "8.5", image: "", url: "https://kitsu.io/anime/ore-dake-level-up-na-ken" }
+      { id: "a-5", title: "One Piece", episodes: 1120, rating: "8.9", image: "", url: "https://kitsu.io/anime/one-piece" }
     ];
 
     function getSavedAnime() {
@@ -287,7 +287,7 @@
       }
     };
 
-    async function fetchWithTimeout(url, ms = 6000) {
+    async function fetchWithTimeout(url, ms = 6500) {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), ms);
       try {
@@ -301,9 +301,9 @@
 
     async function searchAnimeRemote(q = "") {
       const url = q
-        ? `https://kitsu.io/api/edge/anime?filter[text]=${encodeURIComponent(q)}&page[limit]=16`
+        ? `https://kitsu.io/api/edge/anime?filter[text]=${encodeURIComponent(q)}&page[limit]=20`
         : `https://kitsu.io/api/edge/anime?sort=-userCount&page[limit]=12`;
-      const data = await fetchWithTimeout(url, 6000);
+      const data = await fetchWithTimeout(url, 6500);
       return (data?.data || []).map(item => {
         const a = item.attributes || {};
         return {
@@ -329,7 +329,7 @@
             ${an.image ? `<img src="${an.image}" alt="${an.title}" loading="lazy" onerror="this.style.display='none'" />` : ""}
             <div class="card-body">
               <div class="card-title">${an.title}</div>
-              <div class="card-meta">الحلقات المتاحة: ${an.episodes} • ⭐ ${an.rating}</div>
+              <div class="card-meta">عدد الحلقات: ${an.episodes} • ⭐ ${an.rating}</div>
               <div class="card-actions">
                 <button type="button" class="small-btn" onclick="openAnimeSeasons('${payload}')">المواسم</button>
                 <button type="button" class="small-btn" onclick="saveAnimeItem('${payload}')">حفظ</button>
@@ -341,30 +341,51 @@
       }).join("");
     }
 
-    async function fetchLiveEpisodesFromKitsu(animeId, fallbackCount) {
+    async function fetchAllSeasonEpisodes(animeId, totalCount) {
+      const byNum = new Map();
+      const expectedTotal = Math.max(Number(totalCount) || 1, 1);
+
       try {
-        const epData = await fetchWithTimeout(`https://kitsu.io/api/edge/anime/${encodeURIComponent(animeId)}/episodes?page[limit]=20`, 5000);
-        const liveEps = (epData?.data || []).map((ep, idx) => {
-          const attr = ep.attributes || {};
-          return {
-            num: attr.number || (idx + 1),
-            title: attr.titles?.en || attr.canonicalTitle || `الحلقة ${attr.number || (idx + 1)}`,
-            airdate: attr.airdate || "",
-            synopsis: attr.synopsis || ""
-          };
-        });
-        if (liveEps.length) return liveEps;
+        let nextUrl = `https://kitsu.io/api/edge/anime/${encodeURIComponent(animeId)}/episodes?page[limit]=20&page[offset]=0`;
+        let fallbackOffset = 0;
+        while (nextUrl) {
+          const epData = await fetchWithTimeout(nextUrl, 6000);
+          const batch = epData?.data || [];
+          if (!batch.length) break;
+
+          batch.forEach((ep, idx) => {
+            const attr = ep.attributes || {};
+            const epNum = Number(attr.number) || (fallbackOffset + idx + 1);
+            byNum.set(epNum, {
+              num: epNum,
+              title: attr.titles?.en || attr.canonicalTitle || `الحلقة ${epNum}`,
+              airdate: attr.airdate || "",
+              synopsis: attr.synopsis || ""
+            });
+          });
+
+          fallbackOffset += batch.length;
+          nextUrl = epData?.links?.next || null;
+        }
       } catch {
-        // نستخدم العدد المحدث من بيانات الأنمي
+        // نكمل بالعدد الكلي المعروف للأنمي إذا توقف الاتصال أثناء التنقل بين الصفحات
       }
 
-      const count = Math.min(Math.max(Number(fallbackCount) || 12, 1), 100);
-      return Array.from({ length: count }, (_, i) => ({
-        num: i + 1,
-        title: `الحلقة ${i + 1}`,
-        airdate: "",
-        synopsis: ""
-      }));
+      const maxNum = Math.max(expectedTotal, ...Array.from(byNum.keys()), 1);
+      const fullList = [];
+      for (let n = 1; n <= maxNum; n++) {
+        if (byNum.has(n)) {
+          fullList.push(byNum.get(n));
+        } else {
+          fullList.push({
+            num: n,
+            title: `الحلقة ${n}`,
+            airdate: "",
+            synopsis: ""
+          });
+        }
+      }
+      return fullList;
     }
 
     window.openAnimeSeasons = async function(encoded) {
@@ -373,16 +394,16 @@
       episodesBox.style.display = "none";
       playerBox.style.display = "none";
       seasonsTitle.textContent = `مواسم وأجزاء: ${anime.title}`;
-      seasonsList.innerHTML = '<div class="status">جاري جلب المواسم والأجزاء تلقائياً...</div>';
+      seasonsList.innerHTML = '<div class="status">جاري جلب المواسم والأجزاء...</div>';
       externalSourceLink.href = anime.url;
 
       const seasons = [
-        { animeId: anime.id, animeTitle: anime.title, label: "الموسم الرئيسي (محدث تلقائياً)", count: anime.episodes, url: anime.url }
+        { animeId: anime.id, animeTitle: anime.title, label: "الموسم الرئيسي", count: anime.episodes, url: anime.url }
       ];
 
       try {
         const rootName = anime.title.split(":")[0].split("Season")[0].trim();
-        const relData = await fetchWithTimeout(`https://kitsu.io/api/edge/anime?filter[text]=${encodeURIComponent(rootName)}&page[limit]=6`, 5000);
+        const relData = await fetchWithTimeout(`https://kitsu.io/api/edge/anime?filter[text]=${encodeURIComponent(rootName)}&page[limit]=20`, 6000);
         const related = (relData?.data || [])
           .filter(x => String(x.id) !== String(anime.id))
           .map((item, i) => {
@@ -390,7 +411,7 @@
             return {
               animeId: item.id,
               animeTitle: a.canonicalTitle || anime.title,
-              label: `جزء / موسم إضافي (${a.canonicalTitle || (i + 2)})`,
+              label: a.canonicalTitle || `موسم ${i + 2}`,
               count: a.episodeCount || 12,
               url: `https://kitsu.io/anime/${a.slug || item.id}`
             };
@@ -416,24 +437,35 @@
 
       episodesBox.style.display = "block";
       episodesTitle.textContent = `حلقات ${season.label}`;
-      episodesList.innerHTML = '<div class="status">جاري تحميل أحدث الحلقات...</div>';
+      episodesList.innerHTML = '<div class="status">جاري تحميل جميع حلقات الموسم بالكامل...</div>';
       externalSourceLink.href = season.url;
 
-      const eps = await fetchLiveEpisodesFromKitsu(season.animeId, season.count);
-      episodesTitle.textContent = `حلقات ${season.label} (${eps.length} حلقة)`;
+      const eps = await fetchAllSeasonEpisodes(season.animeId, season.count);
+      episodesTitle.textContent = `حلقات ${season.label} (جميع الحلقات: ${eps.length})`;
 
-      episodesList.innerHTML = eps.map(ep => {
-        const epPayload = encodeURIComponent(JSON.stringify({
-          animeTitle: season.animeTitle,
-          seasonLabel: season.label,
-          epNum: ep.num,
-          epTitle: ep.title,
-          airdate: ep.airdate,
-          synopsis: ep.synopsis,
-          url: season.url
-        }));
-        return `<button type="button" class="ep-btn" onclick="playEpisode('${epPayload}', this)">الحلقة ${ep.num}</button>`;
-      }).join("");
+      const fragment = document.createDocumentFragment();
+      eps.forEach(ep => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "ep-btn";
+        btn.textContent = `الحلقة ${ep.num}`;
+        btn.onclick = () => {
+          const epPayload = encodeURIComponent(JSON.stringify({
+            animeTitle: season.animeTitle,
+            seasonLabel: season.label,
+            epNum: ep.num,
+            epTitle: ep.title,
+            airdate: ep.airdate,
+            synopsis: ep.synopsis,
+            url: season.url
+          }));
+          window.playEpisode(epPayload, btn);
+        };
+        fragment.appendChild(btn);
+      });
+
+      episodesList.innerHTML = "";
+      episodesList.appendChild(fragment);
     };
 
     window.playEpisode = function(encoded, btnEl) {
@@ -459,13 +491,13 @@
         playerScreen.style.display = "block";
         animeVideoPlayer.src = streamUrl;
         animeVideoPlayer.play().catch(() => {});
-        playerNote.textContent = `جاري تشغيل الفيديو المباشر للحلقة ${ep.epNum}${dateInfo}.`;
+        playerNote.textContent = `جاري تشغيل الرابط المباشر للحلقة ${ep.epNum}${dateInfo}.`;
       } else {
         playerScreen.style.display = "none";
         animeVideoPlayer.pause();
         animeVideoPlayer.removeAttribute("src");
         animeVideoPlayer.load();
-        playerNote.textContent = `بيانات الحلقة ${ep.epNum} متحدثة تلقائياً من المصدر${dateInfo}. المصدر العام لا يوفر بثاً مباشراً للحلقة تلقائياً؛ الصق رابط فيديو مباشر (.mp4 / .m3u8) بالأسفل أو اضغط «فتح المصدر».`;
+        playerNote.textContent = `الحلقة ${ep.epNum}${dateInfo}. مصدر البيانات العام لا يوفر ملف فيديو مباشر تلقائياً؛ ضع رابط (.mp4 / .m3u8) بالأسفل للتشغيل أو اضغط «فتح المصدر».`;
       }
       playerBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
     };
@@ -490,7 +522,7 @@
       try {
         const list = await searchAnimeRemote(q);
         renderAnimeCards(list);
-        animeStatus.textContent = `تم عرض ${list.length} نتيجة لـ "${q}" مع تحديث تلقائي للحلقات والمواسم.`;
+        animeStatus.textContent = `تم عرض ${list.length} نتيجة لـ "${q}".`;
       } catch {
         const filtered = LOCAL_ANIME.filter(a => a.title.toLowerCase().includes(q.toLowerCase()));
         renderAnimeCards(filtered.length ? filtered : LOCAL_ANIME);
@@ -509,7 +541,7 @@
       try {
         const list = await searchAnimeRemote("");
         renderAnimeCards(list);
-        animeStatus.textContent = "تمت مزامنة الأنميات تلقائياً. اختر أنمي ثم الموسم ثم الحلقة.";
+        animeStatus.textContent = "اختر أنمي ثم الموسم لعرض كل حلقاته بالكامل.";
       } catch {
         renderAnimeCards(LOCAL_ANIME);
         animeStatus.textContent = "تم تشغيل القائمة الاحتياطية للأنميات.";
