@@ -183,7 +183,13 @@
 
     function setSaved(list) {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
-      renderSaved();
+      const params = new URLSearchParams(window.location.search);
+    if (params.get("section") === "manga") {
+      switchSection("manga");
+    } else {
+      switchSection("anime");
+    }
+    renderSaved();
     }
 
     function renderSaved() {
