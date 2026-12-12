@@ -30,76 +30,92 @@
       position: fixed;
       inset: 0;
       z-index: -1;
-      background: rgba(10, 12, 16, 0.72);
+      background: rgba(10, 12, 16, 0.36);
     }
     .container { max-width: 1050px; margin: 0 auto; position: relative; z-index: 1; }
     .top-bar {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
-      background: rgba(24, 26, 31, 0.88); border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(24, 26, 31, 0.34);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.24);
       border-radius: 18px; padding: 16px 20px; margin-bottom: 20px;
     }
-    .top-bar h1 { font-size: 22px; color: #ffffff; }
-    .top-bar p { font-size: 13px; color: #d1d5db; margin-top: 4px; }
+    .top-bar h1 { font-size: 22px; color: #ffffff; text-shadow: 0 2px 8px rgba(0,0,0,0.65); }
+    .top-bar p { font-size: 13px; color: #f3f4f6; margin-top: 4px; text-shadow: 0 1px 6px rgba(0,0,0,0.65); }
     .home-btn {
       display: inline-block; padding: 11px 20px; border-radius: 12px;
-      background: #4b5563; color: #ffffff; text-decoration: none; font-weight: bold; font-size: 14px;
-      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(75, 85, 99, 0.58); color: #ffffff; text-decoration: none; font-weight: bold; font-size: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
     }
-    .home-btn:hover { background: #6b7280; }
+    .home-btn:hover { background: rgba(107, 114, 128, 0.72); }
     .search-panel {
-      background: rgba(24, 26, 31, 0.88); border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(24, 26, 31, 0.34);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.24);
       border-radius: 18px; padding: 18px; margin-bottom: 22px;
     }
     .search-box { display: flex; gap: 10px; flex-wrap: wrap; }
     .search-box input {
       flex: 1; min-width: 220px; padding: 13px 16px; border-radius: 12px;
-      border: 1px solid rgba(255, 255, 255, 0.22); background: rgba(17, 19, 24, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.3); background: rgba(17, 19, 24, 0.42);
       color: #fff; font-size: 15px; outline: none;
     }
+    .search-box input::placeholder { color: rgba(255, 255, 255, 0.75); }
     .search-box button {
-      padding: 13px 22px; border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 12px;
-      background: #4b5563; color: #ffffff; font-weight: bold; font-size: 15px; cursor: pointer;
+      padding: 13px 22px; border: 1px solid rgba(255, 255, 255, 0.32); border-radius: 12px;
+      background: rgba(75, 85, 99, 0.58); color: #ffffff; font-weight: bold; font-size: 15px; cursor: pointer;
     }
-    .search-box button:hover { background: #6b7280; }
+    .search-box button:hover { background: rgba(107, 114, 128, 0.72); }
     .quick-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
     .tag-btn {
-      background: #374151; color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(75, 85, 99, 0.5); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.28);
       padding: 6px 12px; border-radius: 999px; font-size: 12px; cursor: pointer;
     }
-    .tag-btn:hover { background: #4b5563; }
-    .status { margin-top: 12px; font-size: 13px; color: #e5e7eb; line-height: 1.5; }
+    .tag-btn:hover { background: rgba(107, 114, 128, 0.68); }
+    .status { margin-top: 12px; font-size: 13px; color: #ffffff; line-height: 1.5; text-shadow: 0 1px 6px rgba(0,0,0,0.7); }
     .section-title {
       font-size: 18px; color: #ffffff; margin: 22px 0 12px;
-      border-right: 4px solid #9ca3af; padding-right: 10px;
+      border-right: 4px solid rgba(255, 255, 255, 0.75); padding-right: 10px;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.7);
     }
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
     .manga-card {
-      background: rgba(24, 26, 31, 0.9); border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(24, 26, 31, 0.38);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
       border-radius: 16px; overflow: hidden; display: flex; flex-direction: column;
     }
-    .manga-card img { width: 100%; height: 290px; object-fit: cover; background: #181a1f; }
+    .manga-card img { width: 100%; height: 290px; object-fit: cover; background: rgba(24, 26, 31, 0.45); }
     .manga-body { padding: 14px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
-    .manga-title { font-size: 15px; font-weight: bold; color: #fff; line-height: 1.4; }
-    .manga-meta { font-size: 12px; color: #d1d5db; }
+    .manga-title { font-size: 15px; font-weight: bold; color: #fff; line-height: 1.4; text-shadow: 0 1px 6px rgba(0,0,0,0.7); }
+    .manga-meta { font-size: 12px; color: #f3f4f6; text-shadow: 0 1px 6px rgba(0,0,0,0.7); }
     .card-actions { margin-top: auto; display: flex; gap: 8px; padding-top: 8px; }
     .small-btn {
-      flex: 1; padding: 9px 10px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.18);
+      flex: 1; padding: 9px 10px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.28);
       font-size: 12px; font-weight: bold; cursor: pointer; text-decoration: none; text-align: center;
-      background: #4b5563; color: #ffffff;
+      background: rgba(75, 85, 99, 0.56); color: #ffffff;
     }
-    .small-btn:hover { background: #6b7280; }
+    .small-btn:hover { background: rgba(107, 114, 128, 0.72); }
     .saved-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
     .saved-item {
-      background: rgba(24, 26, 31, 0.9); border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(24, 26, 31, 0.38);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
       border-radius: 14px; padding: 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
     }
     .saved-item strong { display: block; font-size: 14px; color: #ffffff; }
-    .saved-item span { font-size: 12px; color: #d1d5db; }
+    .saved-item span { font-size: 12px; color: #f3f4f6; }
     .del-btn {
-      background: #374151; color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(75, 85, 99, 0.56); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.28);
       padding: 7px 11px; border-radius: 9px; cursor: pointer; font-size: 12px;
     }
-    .del-btn:hover { background: #4b5563; }
+    .del-btn:hover { background: rgba(107, 114, 128, 0.72); }
   </style>
 </head>
 <body>
