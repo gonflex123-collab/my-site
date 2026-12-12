@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>تنصيب بوت واتساب ريزي (Reze)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      min-height: 100vh;
+      background: #0b0d10;
+      color: #ffffff;
+      padding: 20px 14px 60px;
+      position: relative;
+      overflow-x: hidden;
+    }
+    .bg-video-wrap {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      background: #0b0d10;
+      pointer-events: none;
+    }
+    .bg-video-wrap video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .bg-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      background: rgba(10, 12, 16, 0.36);
+      pointer-events: none;
+    }
+    .container { max-width: 980px; margin: 0 auto; position: relative; z-index: 2; }
+    .glass-box {
+      background: rgba(24, 26, 31, 0.38);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 18px;
+    }
+    .top-bar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      padding: 16px 20px; margin-bottom: 18px;
+    }
+    .top-bar h1 { font-size: 22px; color: #ffffff; text-shadow: 0 2px 8px rgba(0,0,0,0.75); }
+    .top-bar p { font-size: 13px; color: #f3f4f6; margin-top: 4px; text-shadow: 0 1px 6px rgba(0,0,0,0.75); }
+    .nav-group { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .gray-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 10px 16px; border-radius: 12px;
+      background: rgba(75, 85, 99, 0.65); color: #ffffff;
+      text-decoration: none; font-weight: 700; font-size: 14px; cursor: pointer;
+      border: 1px solid rgba(255, 255, 255, 0.34);
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+    .gray-btn:hover { background: rgba(107, 114, 128, 0.82); transform: translateY(-1px); }
+
+    .panel { padding: 20px; margin-bottom: 18px; }
+    .section-title {
+      font-size: 18px; color: #ffffff; margin: 20px 0 12px;
+      border-right: 4px solid rgba(255, 255, 255, 0.85); padding-right: 10px;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.75);
+    }
+
+    .form-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px; margin-top: 12px;
+    }
+    .field-group { display: flex; flex-direction: column; gap: 6px; }
+    .field-group label { font-size: 13px; color: #f3f4f6; font-weight: 600; }
+    .field-group input, .field-group select {
+      padding: 12px 14px; border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      background: rgba(17, 19, 24, 0.55); color: #ffffff; font-size: 14px; outline: none;
+    }
+    .field-group input::placeholder { color: rgba(255, 255, 255, 0.65); }
+
+    .action-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+
+    .code-box {
+      margin-top: 16px; padding: 16px; border-radius: 14px;
+      background: rgba(15, 17, 22, 0.65); border: 1px solid rgba(255, 255, 255, 0.32);
+      display: none;
+    }
+    .pairing-code {
+      font-size: 26px; font-weight: 900; letter-spacing: 5px;
+      text-align: center; padding: 12px; margin: 10px 0;
+      border-radius: 12px; background: rgba(75, 85, 99, 0.35);
+      border: 1px dashed rgba(255, 255, 255, 0.5); color: #ffffff;
+      user-select: all;
+    }
+    .status-note {
+      font-size: 13px; color: #f3f4f6; line-height: 1.65; margin-top: 10px;
+    }
+    .steps-list {
+      margin-top: 10px; padding-right: 18px; display: flex; flex-direction: column; gap: 8px;
+      font-size: 13px; color: #f3f4f6; line-height: 1.6;
+    }
+
+    .subbots-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+    .subbot-card {
+      background: rgba(24, 26, 31, 0.42); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.24); border-radius: 14px; padding: 14px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .subbot-card strong { display: block; font-size: 14px; color: #ffffff; }
+    .subbot-card span { display: block; font-size: 12px; color: #e5e7eb; margin-top: 3px; }
+    .small-btn {
+      padding: 8px 11px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.28);
+      font-size: 12px; font-weight: 700; cursor: pointer;
+      background: rgba(75, 85, 99, 0.62); color: #ffffff;
+    }
+    .small-btn:hover { background: rgba(107, 114, 128, 0.8); }
+  </style>
+</head>
+<body>
+  <div class="bg-video-wrap" id="bgVideoWrap">
+    <video id="bgVideo" autoplay loop muted playsinline preload="auto" poster="bg.jpg">
+      <source src="./bg-video.mp4" type="video/mp4" />
+    </video>
+  </div>
+  <div class="bg-overlay"></div>
+
+  <div class="container">
+    <div class="glass-box top-bar">
+      <div>
+        <h1>تنصيب بوت واتساب — ريزي (Reze)</h1>
+        <p>أدخل رقمك برمز الدولة لطلب كود الربط وتنصيب بوت فرعي</p>
+      </div>
+      <div class="nav-group">
+        <a class="gray-btn" href="./anime.html">قسم الأنمي</a>
+        <a class="gray-btn" href="./manga.html">قسم المانغا</a>
+        <a class="gray-btn" href="./index.html">الرئيسية</a>
+      </div>
+    </div>
+
+    <div class="glass-box panel">
+      <h2 class="section-title" style="margin-top:0">ربط رقم جديد ببوت ريزي</h2>
+
+      <form id="pairForm">
+        <div class="form-grid">
+          <div class="field-group">
+            <label for="countryCode">رمز الدولة</label>
+            <select id="countryCode">
+              <option value="20" selected>مصر (+20)</option>
+              <option value="966">السعودية (+966)</option>
+              <option value="971">الإمارات (+971)</option>
+              <option value="965">الكويت (+965)</option>
+              <option value="974">قطر (+974)</option>
+              <option value="212">المغرب (+212)</option>
+              <option value="213">الجزائر (+213)</option>
+              <option value="964">العراق (+964)</option>
+              <option value="962">الأردن (+962)</option>
+              <option value="other">رمز آخر (اكتبه مع الرقم)</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label for="phoneNumber">رقم الهاتف (بالأرقام فقط بدون أصفار بادئة)</label>
+            <input type="tel" id="phoneNumber" placeholder="مثال: 1012345678 أو 201012345678" required />
+          </div>
+
+          <div class="field-group">
+            <label for="backendUrl">رابط سيرفر أو API بوت ريزي</label>
+            <input type="url" id="backendUrl" placeholder="https://your-reze-tunnel.example.com" />
+          </div>
+        </div>
+
+        <div class="action-row">
+          <button type="submit" class="gray-btn" id="requestCodeBtn">إرسال وطلب كود الربط</button>
+          <button type="button" class="gray-btn" onclick="saveServerUrl()">حفظ رابط السيرفر</button>
+          <button type="button" class="gray-btn" onclick="checkServerConnection()">فحص اتصال السيرفر</button>
+        </div>
+      </form>
+
+      <div class="code-box" id="codeBox">
+        <div id="codeHeader" style="font-size:14px; font-weight:700;">كود الربط الخاص برقمك:</div>
+        <div class="pairing-code" id="pairingCodeDisplay">---- ----</div>
+        <div class="action-row" style="margin-top:8px;">
+          <button type="button" class="gray-btn" onclick="copyPairingCode()">نسخ الكود</button>
+          <button type="button" class="gray-btn" onclick="confirmSubbotLinked()">تأكيد ربط البوت الفرعي</button>
+        </div>
+        <div class="status-note" id="codeStatusNote"></div>
+      </div>
+
+      <div class="status-note" id="serverCheckNote">
+        <strong>ملاحظة مهمة:</strong> موقع GitHub Pages ثابت ويعمل من المتصفح فقط؛ إذا شغّلت بوت Reze على هاتفك في Termux، فالعناوين المحلية (مثل <code>192.168.x.x</code> أو <code>102.44.x.x</code>) لا تظهر للزوار من خارج الشبكة إلا عبر رابط عام (Tunnel) أو استضافة تدعم السيرفرات.
+      </div>
+    </div>
+
+    <div class="glass-box panel">
+      <h2 class="section-title" style="margin-top:0">خطوات ربط الكود في واتساب</h2>
+      <ol class="steps-list">
+        <li>اكتب رمز الدولة ورقم الهاتف واضغط <strong>«إرسال وطلب كود الربط»</strong>.</li>
+        <li>افتح تطبيق واتساب على الهاتف المراد ربطه كـ بوت فرعي → <strong>الأجهزة المرتبطة</strong> → <strong>ربط جهاز</strong> → <strong>الربط برقم الهاتف</strong>.</li>
+        <li>أدخل الكود الظاهر أمامك في واتساب وانتظر حتى يظهر أن الجلسة أصبحت نشطة على بوت ريزي.</li>
+      </ol>
+    </div>
+
+    <h2 class="section-title">البوتات الفرعية المسجلة</h2>
+    <div class="subbots-list" id="subbotsList"></div>
+  </div>
+
+  <script>
+    (function ensureBgVideo() {
+      const v = document.getElementById("bgVideo");
+      if (!v) return;
+      v.muted = true;
+      const tryPlay = () => v.play().catch(() => {});
+      tryPlay();
+      document.addEventListener("touchstart", tryPlay, { once: true, passive: true });
+      document.addEventListener("click", tryPlay, { once: true, passive: true });
+    })();
+
+    const SUBBOTS_KEY = "reze_subbots_v1";
+    const BACKEND_KEY = "reze_backend_url_v1";
+
+    const pairForm = document.getElementById("pairForm");
+    const countryCodeEl = document.getElementById("countryCode");
+    const phoneNumberEl = document.getElementById("phoneNumber");
+    const backendUrlEl = document.getElementById("backendUrl");
+    const codeBox = document.getElementById("codeBox");
+    const codeHeader = document.getElementById("codeHeader");
+    const pairingCodeDisplay = document.getElementById("pairingCodeDisplay");
+    const codeStatusNote = document.getElementById("codeStatusNote");
+    const serverCheckNote = document.getElementById("serverCheckNote");
+    const subbotsListEl = document.getElementById("subbotsList");
+
+    let latestCandidate = null;
+
+    backendUrlEl.value = localStorage.getItem(BACKEND_KEY) || "";
+
+    window.saveServerUrl = function() {
+      const url = backendUrlEl.value.trim();
+      localStorage.setItem(BACKEND_KEY, url);
+      serverCheckNote.textContent = url
+        ? `تم حفظ رابط السيرفر: ${url}`
+        : "تم مسح رابط السيرفر المحفوظ.";
+    };
+
+    window.checkServerConnection = async function() {
+      const base = backendUrlEl.value.trim().replace(/\/+$/, "");
+      if (!base) {
+        serverCheckNote.textContent = "اكتب رابط سيرفر أو API أولاً لفحص الاتصال.";
+        return;
+      }
+      localStorage.setItem(BACKEND_KEY, base);
+      serverCheckNote.textContent = `جاري فحص الاتصال مع ${base}...`;
+      const candidates = [base, `${base}/api`, `${base}/status`, `${base}/health`];
+      for (const target of candidates) {
+        try {
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 4500);
+          const res = await fetch(target, { signal: controller.signal });
+          clearTimeout(timer);
+          if (res.ok || res.status === 404 || res.status === 405) {
+            serverCheckNote.textContent = `السيرفر يستجيب عبر ${target} (حالة ${res.status}).`;
+            return;
+          }
+        } catch {}
+      }
+      serverCheckNote.textContent = `تعذر الوصول المباشر إلى ${base} من المتصفح (قد يكون عنواناً محلياً أو يحتاج رابط Tunnel عام أو سماح CORS).`;
+    };
+
+    function normalizePhone(cc, rawPhone) {
+      let digits = (rawPhone || "").replace(/\D+/g, "");
+      if (cc !== "other") {
+        digits = digits.replace(/^0+/, "");
+        if (!digits.startsWith(cc)) {
+          digits = cc + digits;
+        }
+      }
+      return digits;
+    }
+
+    function generatePreviewCode() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let out = "";
+      for (let i = 0; i < 8; i++) {
+        out += chars[Math.floor(Math.random() * chars.length)];
+        if (i === 3) out += "-";
+      }
+      return out;
+    }
+
+    function getSubbots() {
+      try { return JSON.parse(localStorage.getItem(SUBBOTS_KEY) || "[]"); }
+      catch { return []; }
+    }
+
+    function setSubbots(list) {
+      localStorage.setItem(SUBBOTS_KEY, JSON.stringify(list));
+      renderSubbots();
+    }
+
+    function renderSubbots() {
+      const list = getSubbots();
+      if (!list.length) {
+        subbotsListEl.innerHTML = '<div class="status-note">لا توجد بوتات فرعية مسجلة حالياً.</div>';
+        return;
+      }
+      subbotsListEl.innerHTML = list.map((bot, idx) => `
+        <div class="subbot-card">
+          <div>
+            <strong>+${bot.phone}</strong>
+            <span>الكود: ${bot.code} • الحالة: ${bot.status}</span>
+          </div>
+          <button type="button" class="small-btn" onclick="removeSubbot(${idx})">حذف</button>
+        </div>
+      `).join("");
+    }
+
+    window.removeSubbot = function(idx) {
+      const list = getSubbots();
+      list.splice(idx, 1);
+      setSubbots(list);
+    };
+
+    window.copyPairingCode = function() {
+      const code = pairingCodeDisplay.textContent.trim();
+      if (!code || code.includes("- ----")) return;
+      navigator.clipboard?.writeText(code).then(() => {
+        alert("تم نسخ كود الربط: " + code);
+      }).catch(() => {
+        alert("الكود: " + code);
+      });
+    };
+
+    window.confirmSubbotLinked = function() {
+      if (!latestCandidate) return;
+      const list = getSubbots();
+      const existingIdx = list.findIndex(b => b.phone === latestCandidate.phone);
+      const record = {
+        phone: latestCandidate.phone,
+        code: latestCandidate.code,
+        status: latestCandidate.live ? "متصل عبر السيرفر" : "بانتظار الربط",
+        updatedAt: new Date().toISOString().slice(0, 10)
+      };
+      if (existingIdx >= 0) list[existingIdx] = record;
+      else list.unshift(record);
+      setSubbots(list);
+      alert(`تم تسجيل الرقم +${latestCandidate.phone} في قائمة البوتات الفرعية.`);
+    };
+
+    async function tryRemotePair(baseUrl, phone) {
+      const endpoints = [
+        `${baseUrl}/pair`,
+        `${baseUrl}/api/pair`,
+        `${baseUrl}/subbot/pair`,
+        `${baseUrl}/api/subbot/pair`
+      ];
+      for (const ep of endpoints) {
+        try {
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 5500);
+          const res = await fetch(ep, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ phone, number: phone, bot: "Reze" }),
+            signal: controller.signal
+          });
+          clearTimeout(timer);
+          if (!res.ok) continue;
+          const data = await res.json().catch(() => ({}));
+          const code = data?.code || data?.pairingCode || data?.pairing_code;
+          if (code) {
+            return { code: String(code), message: data?.message || `تم إصدار الكود عبر ${ep}.` };
+          }
+        } catch {}
+      }
+      return null;
+    }
+
+    pairForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const fullPhone = normalizePhone(countryCodeEl.value, phoneNumberEl.value);
+      if (fullPhone.length < 8) {
+        alert("يرجى إدخال رقم هاتف صحيح مع رمز الدولة.");
+        return;
+      }
+
+      const serverUrl = backendUrlEl.value.trim().replace(/\/+$/, "");
+      if (serverUrl) localStorage.setItem(BACKEND_KEY, serverUrl);
+
+      codeBox.style.display = "block";
+      codeHeader.textContent = `جاري طلب كود الربط للرقم +${fullPhone}...`;
+      pairingCodeDisplay.textContent = "........";
+      codeStatusNote.textContent = "";
+
+      if (serverUrl) {
+        const remote = await tryRemotePair(serverUrl, fullPhone);
+        if (remote) {
+          latestCandidate = { phone: fullPhone, code: remote.code, live: true };
+          codeHeader.textContent = `كود ربط بوت ريزي للرقم +${fullPhone}:`;
+          pairingCodeDisplay.textContent = remote.code;
+          codeStatusNote.textContent = remote.message;
+          return;
+        }
+      }
+
+      const previewCode = generatePreviewCode();
+      latestCandidate = { phone: fullPhone, code: previewCode, live: false };
+      codeHeader.textContent = `كود معاينة للرقم +${fullPhone}:`;
+      pairingCodeDisplay.textContent = previewCode;
+      codeStatusNote.textContent = serverUrl
+        ? "لم يتم استلام كود مباشر من نقاط الربط (/pair أو /api/pair) على الرابط المدخل؛ تأكد من تشغيل السيرفر على رابط عام يدعم الطلبات أو راجع إعدادات البوت."
+        : "لم يتم إدخال رابط سيرفر بعد؛ هذا كود معاينة للواجهة فقط. أدخل رابط السيرفر العام لبوت Reze واضغط «إرسال وطلب كود الربط» لإرسال الطلب الفعلي.";
+    });
+
+    renderSubbots();
+  </script>
+</body>
+</html>
