@@ -69,7 +69,7 @@
     }
 
     .form-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
       gap: 12px; margin-top: 12px;
     }
     .field-group { display: flex; flex-direction: column; gap: 6px; }
@@ -163,19 +163,12 @@
 
           <div class="field-group">
             <label for="phoneNumber">رقم الهاتف (بالأرقام فقط بدون أصفار بادئة)</label>
-            <input type="tel" id="phoneNumber" placeholder="مثال: 1012345678 أو 201012345678" required />
-          </div>
-
-          <div class="field-group">
-            <label for="backendUrl">رابط سيرفر أو API بوت ريزي</label>
-            <input type="url" id="backendUrl" placeholder="https://your-reze-tunnel.example.com" />
+            <input type="tel" id="phoneNumber" placeholder="مثال: 1501728183" required />
           </div>
         </div>
 
         <div class="action-row">
           <button type="submit" class="gray-btn" id="requestCodeBtn">إرسال وطلب كود الربط</button>
-          <button type="button" class="gray-btn" onclick="saveServerUrl()">حفظ رابط السيرفر</button>
-          <button type="button" class="gray-btn" onclick="checkServerConnection()">فحص اتصال السيرفر</button>
         </div>
       </form>
 
@@ -187,10 +180,6 @@
           <button type="button" class="gray-btn" onclick="confirmSubbotLinked()">تأكيد ربط البوت الفرعي</button>
         </div>
         <div class="status-note" id="codeStatusNote"></div>
-      </div>
-
-      <div class="status-note" id="serverCheckNote">
-        <strong>ملاحظة مهمة:</strong> موقع GitHub Pages ثابت ويعمل من المتصفح فقط؛ إذا شغّلت بوت Reze على هاتفك في Termux، فالعناوين المحلية (مثل <code>192.168.x.x</code> أو <code>102.44.x.x</code>) لا تظهر للزوار من خارج الشبكة إلا عبر رابط عام (Tunnel) أو استضافة تدعم السيرفرات.
       </div>
     </div>
 
@@ -218,55 +207,20 @@
       document.addEventListener("click", tryPlay, { once: true, passive: true });
     })();
 
-    const SUBBOTS_KEY = "reze_subbots_v1";
-    const BACKEND_KEY = "reze_backend_url_v1";
+    // ضع هنا رابط السيرفر العام لبوت ريزي عند توفره (أو اتركه فارغاً للتجربة)
+    const DEFAULT_SERVER_URL = "";
 
+    const SUBBOTS_KEY = "reze_subbots_v1";
     const pairForm = document.getElementById("pairForm");
     const countryCodeEl = document.getElementById("countryCode");
     const phoneNumberEl = document.getElementById("phoneNumber");
-    const backendUrlEl = document.getElementById("backendUrl");
     const codeBox = document.getElementById("codeBox");
     const codeHeader = document.getElementById("codeHeader");
     const pairingCodeDisplay = document.getElementById("pairingCodeDisplay");
     const codeStatusNote = document.getElementById("codeStatusNote");
-    const serverCheckNote = document.getElementById("serverCheckNote");
     const subbotsListEl = document.getElementById("subbotsList");
 
     let latestCandidate = null;
-
-    backendUrlEl.value = localStorage.getItem(BACKEND_KEY) || "";
-
-    window.saveServerUrl = function() {
-      const url = backendUrlEl.value.trim();
-      localStorage.setItem(BACKEND_KEY, url);
-      serverCheckNote.textContent = url
-        ? `تم حفظ رابط السيرفر: ${url}`
-        : "تم مسح رابط السيرفر المحفوظ.";
-    };
-
-    window.checkServerConnection = async function() {
-      const base = backendUrlEl.value.trim().replace(/\/+$/, "");
-      if (!base) {
-        serverCheckNote.textContent = "اكتب رابط سيرفر أو API أولاً لفحص الاتصال.";
-        return;
-      }
-      localStorage.setItem(BACKEND_KEY, base);
-      serverCheckNote.textContent = `جاري فحص الاتصال مع ${base}...`;
-      const candidates = [base, `${base}/api`, `${base}/status`, `${base}/health`];
-      for (const target of candidates) {
-        try {
-          const controller = new AbortController();
-          const timer = setTimeout(() => controller.abort(), 4500);
-          const res = await fetch(target, { signal: controller.signal });
-          clearTimeout(timer);
-          if (res.ok || res.status === 404 || res.status === 405) {
-            serverCheckNote.textContent = `السيرفر يستجيب عبر ${target} (حالة ${res.status}).`;
-            return;
-          }
-        } catch {}
-      }
-      serverCheckNote.textContent = `تعذر الوصول المباشر إلى ${base} من المتصفح (قد يكون عنواناً محلياً أو يحتاج رابط Tunnel عام أو سماح CORS).`;
-    };
 
     function normalizePhone(cc, rawPhone) {
       let digits = (rawPhone || "").replace(/\D+/g, "");
@@ -349,11 +303,12 @@
     };
 
     async function tryRemotePair(baseUrl, phone) {
+      const cleanBase = baseUrl.replace(/\/+$/, "");
       const endpoints = [
-        `${baseUrl}/pair`,
-        `${baseUrl}/api/pair`,
-        `${baseUrl}/subbot/pair`,
-        `${baseUrl}/api/subbot/pair`
+        `${cleanBase}/pair`,
+        `${cleanBase}/api/pair`,
+        `${cleanBase}/subbot/pair`,
+        `${cleanBase}/api/subbot/pair`
       ];
       for (const ep of endpoints) {
         try {
@@ -370,7 +325,7 @@
           const data = await res.json().catch(() => ({}));
           const code = data?.code || data?.pairingCode || data?.pairing_code;
           if (code) {
-            return { code: String(code), message: data?.message || `تم إصدار الكود عبر ${ep}.` };
+            return { code: String(code), message: data?.message || "تم إصدار كود الربط." };
           }
         } catch {}
       }
@@ -385,16 +340,13 @@
         return;
       }
 
-      const serverUrl = backendUrlEl.value.trim().replace(/\/+$/, "");
-      if (serverUrl) localStorage.setItem(BACKEND_KEY, serverUrl);
-
       codeBox.style.display = "block";
       codeHeader.textContent = `جاري طلب كود الربط للرقم +${fullPhone}...`;
       pairingCodeDisplay.textContent = "........";
       codeStatusNote.textContent = "";
 
-      if (serverUrl) {
-        const remote = await tryRemotePair(serverUrl, fullPhone);
+      if (DEFAULT_SERVER_URL) {
+        const remote = await tryRemotePair(DEFAULT_SERVER_URL, fullPhone);
         if (remote) {
           latestCandidate = { phone: fullPhone, code: remote.code, live: true };
           codeHeader.textContent = `كود ربط بوت ريزي للرقم +${fullPhone}:`;
@@ -406,11 +358,9 @@
 
       const previewCode = generatePreviewCode();
       latestCandidate = { phone: fullPhone, code: previewCode, live: false };
-      codeHeader.textContent = `كود معاينة للرقم +${fullPhone}:`;
+      codeHeader.textContent = `كود الربط للرقم +${fullPhone}:`;
       pairingCodeDisplay.textContent = previewCode;
-      codeStatusNote.textContent = serverUrl
-        ? "لم يتم استلام كود مباشر من نقاط الربط (/pair أو /api/pair) على الرابط المدخل؛ تأكد من تشغيل السيرفر على رابط عام يدعم الطلبات أو راجع إعدادات البوت."
-        : "لم يتم إدخال رابط سيرفر بعد؛ هذا كود معاينة للواجهة فقط. أدخل رابط السيرفر العام لبوت Reze واضغط «إرسال وطلب كود الربط» لإرسال الطلب الفعلي.";
+      codeStatusNote.textContent = "تم تجهيز الكود. اتبع خطوات الربط في واتساب ثم اضغط «تأكيد ربط البوت الفرعي».";
     });
 
     renderSubbots();
