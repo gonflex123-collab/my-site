@@ -78,8 +78,13 @@
     }
     .tag-btn:hover { background: rgba(107, 114, 128, 0.72); }
     .status {
-      margin-top: 12px; font-size: 13px; color: #ffffff; line-height: 1.5;
+      margin-top: 12px; font-size: 13px; color: #ffffff; line-height: 1.55;
       text-shadow: 0 1px 6px rgba(0,0,0,0.75);
+    }
+    .ep-synopsis {
+      margin-top: 10px; padding: 12px 14px; border-radius: 12px;
+      background: rgba(17, 19, 24, 0.42); border: 1px solid rgba(255, 255, 255, 0.18);
+      font-size: 13px; color: #f3f4f6; line-height: 1.6; display: none;
     }
     .section-title {
       font-size: 18px; color: #ffffff; margin: 20px 0 12px;
@@ -97,7 +102,7 @@
     .card-body { padding: 13px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
     .card-title { font-size: 15px; font-weight: bold; color: #ffffff; line-height: 1.4; text-shadow: 0 1px 6px rgba(0,0,0,0.75); }
     .card-meta { font-size: 12px; color: #f3f4f6; text-shadow: 0 1px 6px rgba(0,0,0,0.75); }
-    .card-actions { margin-top: auto; display: flex; gap: 8px; padding-top: 8px; }
+    .card-actions { margin-top: auto; display: flex; gap: 8px; padding-top: 8px; flex-wrap: wrap; }
     .small-btn {
       flex: 1; padding: 9px 10px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.28);
       font-size: 12px; font-weight: bold; cursor: pointer; text-decoration: none; text-align: center;
@@ -121,6 +126,7 @@
     .player-screen {
       margin-top: 12px; border-radius: 14px; overflow: hidden;
       background: rgba(10, 12, 16, 0.75); border: 1px solid rgba(255, 255, 255, 0.22);
+      display: none;
     }
     .player-screen video { width: 100%; max-height: 440px; display: block; background: #000; }
     .custom-stream-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
@@ -129,6 +135,15 @@
       border: 1px solid rgba(255, 255, 255, 0.28); background: rgba(17, 19, 24, 0.55);
       color: #ffffff; font-size: 13px; outline: none;
     }
+
+    .saved-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+    .saved-item {
+      background: rgba(24, 26, 31, 0.38); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 14px; padding: 14px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .saved-item strong { display: block; font-size: 14px; color: #ffffff; }
+    .saved-item span { font-size: 12px; color: #f3f4f6; }
   </style>
 </head>
 <body>
@@ -143,7 +158,7 @@
     <div class="glass-box top-bar">
       <div>
         <h1>قسم الأنمي</h1>
-        <p>بحث مباشر → مواسم وأجزاء → حلقات متحدثة تلقائياً → مشغل الحلقة</p>
+        <p>بحث مباشر → مواسم وأجزاء → حلقات متحدثة تلقائياً → تفاصيل ومشغل</p>
       </div>
       <div class="nav-group">
         <a class="gray-btn" href="./manga.html">قسم المانغا</a>
@@ -177,9 +192,10 @@
     </div>
 
     <div class="glass-box player-box" id="playerBox">
-      <h2 class="section-title" style="margin-top:0" id="playerTitle">مشغل الحلقة</h2>
-      <div class="status" id="playerNote">اختر حلقة لبدء المشاهدة.</div>
-      <div class="player-screen">
+      <h2 class="section-title" style="margin-top:0" id="playerTitle">تفاصيل الحلقة والمشغل</h2>
+      <div class="status" id="playerNote">اختر حلقة لعرض تفاصيلها.</div>
+      <div class="ep-synopsis" id="epSynopsis"></div>
+      <div class="player-screen" id="playerScreen">
         <video id="animeVideoPlayer" controls playsinline></video>
       </div>
       <div class="custom-stream-row">
@@ -191,13 +207,18 @@
 
     <h2 class="section-title">قائمة الأنميات</h2>
     <div class="grid" id="animeResultsGrid"></div>
+
+    <h2 class="section-title">أنمياتي المحفوظة</h2>
+    <div class="saved-list" id="savedAnimeList"></div>
   </div>
 
   <script>
+    const SAVED_ANIME_KEY = "my_saved_anime_list_v1";
     const animeSearchForm = document.getElementById("animeSearchForm");
     const animeSearchInput = document.getElementById("animeSearchInput");
     const animeStatus = document.getElementById("animeStatus");
     const animeResultsGrid = document.getElementById("animeResultsGrid");
+    const savedAnimeList = document.getElementById("savedAnimeList");
     const seasonsBox = document.getElementById("seasonsBox");
     const seasonsTitle = document.getElementById("seasonsTitle");
     const seasonsList = document.getElementById("seasonsList");
@@ -207,17 +228,64 @@
     const playerBox = document.getElementById("playerBox");
     const playerTitle = document.getElementById("playerTitle");
     const playerNote = document.getElementById("playerNote");
+    const epSynopsis = document.getElementById("epSynopsis");
+    const playerScreen = document.getElementById("playerScreen");
     const animeVideoPlayer = document.getElementById("animeVideoPlayer");
     const customStreamInput = document.getElementById("customStreamInput");
     const externalSourceLink = document.getElementById("externalSourceLink");
 
     const LOCAL_ANIME = [
-      { id: "a-1", title: "Black Clover", episodes: 170, rating: "8.3", status: "مستمر", image: "", url: "https://kitsu.io/anime/black-clover" },
-      { id: "a-2", title: "Naruto", episodes: 220, rating: "8.0", status: "مكتمل", image: "", url: "https://kitsu.io/anime/naruto" },
-      { id: "a-3", title: "Attack on Titan", episodes: 25, rating: "8.8", status: "مكتمل", image: "", url: "https://kitsu.io/anime/shingeki-no-kyojin" },
-      { id: "a-4", title: "Demon Slayer: Kimetsu no Yaiba", episodes: 26, rating: "8.5", status: "مستمر", image: "", url: "https://kitsu.io/anime/kimetsu-no-yaiba" },
-      { id: "a-5", title: "Solo Leveling", episodes: 12, rating: "8.5", status: "مستمر", image: "", url: "https://kitsu.io/anime/ore-dake-level-up-na-ken" }
+      { id: "a-1", title: "Black Clover", episodes: 170, rating: "8.3", image: "", url: "https://kitsu.io/anime/black-clover" },
+      { id: "a-2", title: "Naruto", episodes: 220, rating: "8.0", image: "", url: "https://kitsu.io/anime/naruto" },
+      { id: "a-3", title: "Attack on Titan", episodes: 25, rating: "8.8", image: "", url: "https://kitsu.io/anime/shingeki-no-kyojin" },
+      { id: "a-4", title: "Demon Slayer: Kimetsu no Yaiba", episodes: 26, rating: "8.5", image: "", url: "https://kitsu.io/anime/kimetsu-no-yaiba" },
+      { id: "a-5", title: "Solo Leveling", episodes: 12, rating: "8.5", image: "", url: "https://kitsu.io/anime/ore-dake-level-up-na-ken" }
     ];
+
+    function getSavedAnime() {
+      try { return JSON.parse(localStorage.getItem(SAVED_ANIME_KEY) || "[]"); }
+      catch { return []; }
+    }
+
+    function setSavedAnime(list) {
+      localStorage.setItem(SAVED_ANIME_KEY, JSON.stringify(list));
+      renderSavedAnime();
+    }
+
+    function renderSavedAnime() {
+      const list = getSavedAnime();
+      if (!list.length) {
+        savedAnimeList.innerHTML = '<div class="status">لم تحفظ أي أنمي بعد. اضغط «حفظ» على أي أنمي يعجبك.</div>';
+        return;
+      }
+      savedAnimeList.innerHTML = list.map((item, idx) => `
+        <div class="saved-item">
+          <div>
+            <strong>${item.title}</strong>
+            <span>الحلقات: ${item.episodes} • ⭐ ${item.rating}</span>
+          </div>
+          <button type="button" class="small-btn" style="flex:0" onclick="removeSavedAnime(${idx})">حذف</button>
+        </div>
+      `).join("");
+    }
+
+    window.removeSavedAnime = function(idx) {
+      const list = getSavedAnime();
+      list.splice(idx, 1);
+      setSavedAnime(list);
+    };
+
+    window.saveAnimeItem = function(encoded) {
+      const item = JSON.parse(decodeURIComponent(encoded));
+      const list = getSavedAnime();
+      if (!list.some(a => String(a.id) === String(item.id))) {
+        list.unshift(item);
+        setSavedAnime(list);
+        animeStatus.textContent = `تم حفظ "${item.title}" في قائمة أنمياتك المفضلة.`;
+      } else {
+        animeStatus.textContent = `"${item.title}" محفوظ بالفعل في قائمتك.`;
+      }
+    };
 
     async function fetchWithTimeout(url, ms = 6000) {
       const controller = new AbortController();
@@ -243,7 +311,6 @@
           title: a.canonicalTitle || a.titles?.en || a.titles?.en_jp || "أنمي بدون عنوان",
           episodes: a.episodeCount || 12,
           rating: a.averageRating ? (Number(a.averageRating) / 10).toFixed(1) : "غير محدد",
-          status: a.status || "",
           image: a.posterImage?.large || a.posterImage?.medium || "",
           url: `https://kitsu.io/anime/${a.slug || item.id}`
         };
@@ -264,7 +331,8 @@
               <div class="card-title">${an.title}</div>
               <div class="card-meta">الحلقات المتاحة: ${an.episodes} • ⭐ ${an.rating}</div>
               <div class="card-actions">
-                <button type="button" class="small-btn" onclick="openAnimeSeasons('${payload}')">المواسم والحلقات</button>
+                <button type="button" class="small-btn" onclick="openAnimeSeasons('${payload}')">المواسم</button>
+                <button type="button" class="small-btn" onclick="saveAnimeItem('${payload}')">حفظ</button>
                 <a class="small-btn" href="${an.url}" target="_blank" rel="noopener">المصدر</a>
               </div>
             </div>
@@ -281,7 +349,8 @@
           return {
             num: attr.number || (idx + 1),
             title: attr.titles?.en || attr.canonicalTitle || `الحلقة ${attr.number || (idx + 1)}`,
-            airdate: attr.airdate || ""
+            airdate: attr.airdate || "",
+            synopsis: attr.synopsis || ""
           };
         });
         if (liveEps.length) return liveEps;
@@ -293,7 +362,8 @@
       return Array.from({ length: count }, (_, i) => ({
         num: i + 1,
         title: `الحلقة ${i + 1}`,
-        airdate: ""
+        airdate: "",
+        synopsis: ""
       }));
     }
 
@@ -359,6 +429,7 @@
           epNum: ep.num,
           epTitle: ep.title,
           airdate: ep.airdate,
+          synopsis: ep.synopsis,
           url: season.url
         }));
         return `<button type="button" class="ep-btn" onclick="playEpisode('${epPayload}', this)">الحلقة ${ep.num}</button>`;
@@ -374,16 +445,27 @@
       playerTitle.textContent = `${ep.animeTitle} — الحلقة ${ep.epNum}${ep.epTitle && ep.epTitle !== `الحلقة ${ep.epNum}` ? ` (${ep.epTitle})` : ""}`;
       externalSourceLink.href = ep.url;
 
+      if (ep.synopsis) {
+        epSynopsis.style.display = "block";
+        epSynopsis.textContent = ep.synopsis;
+      } else {
+        epSynopsis.style.display = "none";
+        epSynopsis.textContent = "";
+      }
+
       const streamUrl = customStreamInput.value.trim();
+      const dateInfo = ep.airdate ? ` • تاريخ العرض: ${ep.airdate}` : "";
       if (streamUrl) {
+        playerScreen.style.display = "block";
         animeVideoPlayer.src = streamUrl;
         animeVideoPlayer.play().catch(() => {});
-        playerNote.textContent = `جاري تشغيل الفيديو للحلقة ${ep.epNum}.`;
+        playerNote.textContent = `جاري تشغيل الفيديو المباشر للحلقة ${ep.epNum}${dateInfo}.`;
       } else {
+        playerScreen.style.display = "none";
+        animeVideoPlayer.pause();
         animeVideoPlayer.removeAttribute("src");
         animeVideoPlayer.load();
-        const dateInfo = ep.airdate ? ` • تاريخ العرض: ${ep.airdate}` : "";
-        playerNote.textContent = `بيانات الحلقة ${ep.epNum} متحدثة تلقائياً من المصدر${dateInfo}. يمكنك لصق رابط فيديو مباشر (.mp4 / .m3u8) لتشغيله هنا أو فتح المصدر.`;
+        playerNote.textContent = `بيانات الحلقة ${ep.epNum} متحدثة تلقائياً من المصدر${dateInfo}. المصدر العام لا يوفر بثاً مباشراً للحلقة تلقائياً؛ الصق رابط فيديو مباشر (.mp4 / .m3u8) بالأسفل أو اضغط «فتح المصدر».`;
       }
       playerBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
     };
@@ -392,6 +474,7 @@
       const url = customStreamInput.value.trim();
       if (!url) return;
       playerBox.style.display = "block";
+      playerScreen.style.display = "block";
       animeVideoPlayer.src = url;
       animeVideoPlayer.play().catch(() => {});
       playerNote.textContent = "تم تحميل الرابط المباشر في المشغل.";
@@ -421,6 +504,7 @@
       if (q) runAnimeSearch(q);
     });
 
+    renderSavedAnime();
     (async function initAnime() {
       try {
         const list = await searchAnimeRemote("");
