@@ -82,7 +82,7 @@
     <div class="top-bar">
       <div>
         <h1>موسوعة المانغا الشاملة</h1>
-        <p>ابحث عن أي مانغا بالاسم واكتشف الفصول والتقييمات واحفظ قائمتك الشخصية</p>
+        <p>بحث متعدد المصادر (Kitsu + MangaDex + مكتبة سريعة) مع حفظ قائمتك</p>
       </div>
       <a class="home-btn" href="./index.html">الرجوع للرئيسية</a>
     </div>
@@ -97,8 +97,9 @@
         <button type="button" class="tag-btn" onclick="quickSearch('Solo Leveling')">Solo Leveling</button>
         <button type="button" class="tag-btn" onclick="quickSearch('One Piece')">One Piece</button>
         <button type="button" class="tag-btn" onclick="quickSearch('Berserk')">Berserk</button>
+        <button type="button" class="tag-btn" onclick="quickSearch('Vagabond')">Vagabond</button>
       </div>
-      <div class="status" id="statusText">جاري تحميل أشهر المانغات...</div>
+      <div class="status" id="statusText">جاري تحميل المانغا...</div>
     </div>
 
     <h2 class="section-title">نتائج البحث والموسوعة</h2>
@@ -115,6 +116,17 @@
     const resultsGrid = document.getElementById("resultsGrid");
     const savedList = document.getElementById("savedList");
     const STORAGE_KEY = "my_saved_manga_list_v1";
+
+    const LOCAL_MANGA = [
+      { id: "loc-1", title: "Black Clover", chapters: "369+", score: "8.2", status: "مستمرة", url: "https://mangaplus.shueisha.co.jp", image: "bg.jpg" },
+      { id: "loc-2", title: "Solo Leveling", chapters: "179", score: "8.7", status: "مكتملة", url: "https://kitsu.io/manga/solo-leveling", image: "bg.jpg" },
+      { id: "loc-3", title: "Berserk", chapters: "375+", score: "9.4", status: "مستمرة", url: "https://kitsu.io/manga/berserk", image: "bg.jpg" },
+      { id: "loc-4", title: "One Piece", chapters: "1130+", score: "9.2", status: "مستمرة", url: "https://mangaplus.shueisha.co.jp", image: "bg.jpg" },
+      { id: "loc-5", title: "Vagabond", chapters: "327", score: "9.2", status: "متوقفة", url: "https://kitsu.io/manga/vagabond", image: "bg.jpg" },
+      { id: "loc-6", title: "Vinland Saga", chapters: "212+", score: "9.0", status: "مستمرة", url: "https://kitsu.io/manga/vinland-saga", image: "bg.jpg" },
+      { id: "loc-7", title: "Chainsaw Man", chapters: "185+", score: "8.7", status: "مستمرة", url: "https://mangaplus.shueisha.co.jp", image: "bg.jpg" },
+      { id: "loc-8", title: "Monster", chapters: "162", score: "9.1", status: "مكتملة", url: "https://kitsu.io/manga/monster", image: "bg.jpg" }
+    ];
 
     function getSaved() {
       try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); }
@@ -178,7 +190,7 @@
 
         return `
           <div class="manga-card">
-            <img src="${m.image}" alt="${m.title}" loading="lazy" />
+            <img src="${m.image}" alt="${m.title}" loading="lazy" onerror="this.src='bg.jpg'" />
             <div class="manga-body">
               <div class="manga-title">${m.title}</div>
               <div class="manga-meta">${chaptersText} • ${scoreText} • ${m.status || ""}</div>
@@ -192,11 +204,11 @@
       }).join("");
     }
 
-    async function fetchWithTimeout(url, options = {}, ms = 7000) {
+    async function fetchWithTimeout(url, ms = 5500) {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), ms);
       try {
-        const res = await fetch(url, { ...options, signal: controller.signal });
+        const res = await fetch(url, { signal: controller.signal });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         return await res.json();
       } finally {
@@ -204,59 +216,72 @@
       }
     }
 
-    async function searchAniList(q = "", topOnly = false) {
-      const query = topOnly
-        ? `query { Page(perPage: 12) { media(type: MANGA, sort: POPULARITY_DESC) { id title { romaji english } coverImage { large } chapters averageScore status siteUrl } } }`
-        : `query ($search: String!) { Page(perPage: 20) { media(type: MANGA, search: $search) { id title { romaji english } coverImage { large } chapters averageScore status siteUrl } } }`;
-
-      const data = await fetchWithTimeout("https://graphql.anilist.co", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "Accept": "application/json" },
-        body: JSON.stringify({ query, variables: topOnly ? {} : { search: q } })
-      }, 8000);
-
-      const media = data?.data?.Page?.media || [];
-      return media.map(item => ({
-        id: `al-${item.id}`,
-        title: item.title?.english || item.title?.romaji || "بدون عنوان",
-        image: item.coverImage?.large || "bg.jpg",
-        chapters: item.chapters || null,
-        score: item.averageScore ? (item.averageScore / 10).toFixed(1) : null,
-        status: item.status || "",
-        url: item.siteUrl || "https://anilist.co"
-      }));
+    async function searchKitsu(q = "") {
+      const url = q
+        ? `https://kitsu.io/api/edge/manga?filter[text]=${encodeURIComponent(q)}&page[limit]=16`
+        : `https://kitsu.io/api/edge/manga?sort=-userCount&page[limit]=12`;
+      const data = await fetchWithTimeout(url, 5500);
+      return (data?.data || []).map(item => {
+        const a = item.attributes || {};
+        return {
+          id: `kitsu-${item.id}`,
+          title: a.canonicalTitle || a.titles?.en || a.titles?.en_jp || "بدون عنوان",
+          image: a.posterImage?.large || a.posterImage?.medium || "bg.jpg",
+          chapters: a.chapterCount || null,
+          score: a.averageRating ? (Number(a.averageRating) / 10).toFixed(1) : null,
+          status: a.status || "",
+          url: `https://kitsu.io/manga/${a.slug || item.id}`
+        };
+      });
     }
 
-    async function searchJikan(q = "", topOnly = false) {
-      const url = topOnly
-        ? "https://api.jikan.moe/v4/top/manga?limit=12"
-        : `https://api.jikan.moe/v4/manga?q=${encodeURIComponent(q)}&limit=20`;
-      const data = await fetchWithTimeout(url, {}, 6500);
-      return (data?.data || []).map(m => ({
-        id: `mal-${m.mal_id}`,
-        title: m.title_english || m.title || "بدون عنوان",
-        image: m.images?.jpg?.large_image_url || m.images?.jpg?.image_url || "bg.jpg",
-        chapters: m.chapters || null,
-        score: m.score || null,
-        status: m.status || "",
-        url: m.url || "https://myanimelist.net"
-      }));
+    async function searchMangaDex(q = "") {
+      const url = q
+        ? `https://api.mangadex.org/manga?title=${encodeURIComponent(q)}&limit=16&includes[]=cover_art`
+        : `https://api.mangadex.org/manga?limit=12&order[followedCount]=desc&includes[]=cover_art`;
+      const data = await fetchWithTimeout(url, 5500);
+      return (data?.data || []).map(item => {
+        const attr = item.attributes || {};
+        const titles = attr.title || {};
+        const title = titles.en || Object.values(titles)[0] || "بدون عنوان";
+        const coverRel = (item.relationships || []).find(r => r.type === "cover_art");
+        const fileName = coverRel?.attributes?.fileName;
+        const image = fileName ? `https://uploads.mangadex.org/covers/${item.id}/${fileName}.256.jpg` : "bg.jpg";
+        return {
+          id: `md-${item.id}`,
+          title,
+          image,
+          chapters: attr.lastChapter || null,
+          score: null,
+          status: attr.status || "",
+          url: `https://mangadex.org/title/${item.id}`
+        };
+      });
+    }
+
+    function searchLocalFallback(q = "") {
+      if (!q.trim()) return LOCAL_MANGA;
+      const needle = q.trim().toLowerCase();
+      const matched = LOCAL_MANGA.filter(m => m.title.toLowerCase().includes(needle));
+      return matched.length ? matched : LOCAL_MANGA;
     }
 
     async function runSearch(q) {
       statusText.textContent = `جاري البحث عن "${q}"...`;
       resultsGrid.innerHTML = "";
       try {
-        const list = await searchJikan(q, false);
+        const list = await searchKitsu(q);
         renderNormalizedList(list);
-        statusText.textContent = `نتائج البحث عن "${q}" (${list.length} نتيجة عبر Jikan).`;
+        statusText.textContent = `نتائج البحث عن "${q}" (${list.length} نتيجة عبر Kitsu).`;
       } catch {
         try {
-          const list = await searchAniList(q, false);
+          const list = await searchMangaDex(q);
           renderNormalizedList(list);
-          statusText.textContent = `نتائج البحث عن "${q}" (${list.length} نتيجة عبر المصدر البديل).`;
+          statusText.textContent = `نتائج البحث عن "${q}" (${list.length} نتيجة عبر MangaDex).`;
         } catch {
-          statusText.textContent = "تعذر الوصول لخوادم البحث حالياً. جرّب فتح الموقع في متصفح Chrome خارجي أو غيّر الشبكة/بيانات الهاتف.";
+          const fallback = searchLocalFallback(q);
+          renderNormalizedList(fallback);
+          statusText.textContent = `تعذر الوصول للخوادم الخارجية من شبكتك حالياً، تم عرض النتائج من المكتبة الجاهزة لـ "${q}".`;
         }
       }
     }
@@ -266,18 +291,19 @@
       runSearch(name);
     };
 
-    async function loadTopManga() {
+    async function loadInitial() {
       try {
-        const list = await searchJikan("", true);
+        const list = await searchKitsu("");
         renderNormalizedList(list);
-        statusText.textContent = "تم عرض أشهر المانغات. اكتب أي اسم في البحث للوصول لنتائج أوسع.";
+        statusText.textContent = "تم تحميل المانغا عبر Kitsu. اكتب أي اسم للبحث.";
       } catch {
         try {
-          const list = await searchAniList("", true);
+          const list = await searchMangaDex("");
           renderNormalizedList(list);
-          statusText.textContent = "تم عرض أشهر المانغات عبر المصدر البديل.";
+          statusText.textContent = "تم تحميل المانغا عبر MangaDex. اكتب أي اسم للبحث.";
         } catch {
-          statusText.textContent = "تعذر تحميل القائمة الأولية حالياً. يمكنك تجربة البحث بالاسم أو فتح الرابط في Chrome.";
+          renderNormalizedList(LOCAL_MANGA);
+          statusText.textContent = "المصادر الخارجية لم تستجب من شبكتك حالياً، تم تشغيل المكتبة الجاهزة تلقائياً.";
         }
       }
     }
@@ -289,7 +315,7 @@
     });
 
     renderSaved();
-    loadTopManga();
+    loadInitial();
   </script>
 </body>
 </html>
