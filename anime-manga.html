@@ -12,175 +12,68 @@
       color: #f8fafc;
       padding: 20px 14px 50px;
     }
-    .container {
-      max-width: 1050px;
-      margin: 0 auto;
-    }
+    .container { max-width: 1050px; margin: 0 auto; }
     .top-bar {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      background: rgba(22, 18, 40, 0.9);
-      border: 1px solid rgba(168, 85, 247, 0.35);
-      border-radius: 18px;
-      padding: 16px 20px;
-      margin-bottom: 20px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      background: rgba(22, 18, 40, 0.9); border: 1px solid rgba(168, 85, 247, 0.35);
+      border-radius: 18px; padding: 16px 20px; margin-bottom: 20px;
     }
-    .top-bar h1 {
-      font-size: 22px;
-      color: #d8b4fe;
-    }
-    .top-bar p {
-      font-size: 13px;
-      color: #cbd5e1;
-      margin-top: 4px;
-    }
+    .top-bar h1 { font-size: 22px; color: #d8b4fe; }
+    .top-bar p { font-size: 13px; color: #cbd5e1; margin-top: 4px; }
     .home-btn {
-      display: inline-block;
-      padding: 11px 20px;
-      border-radius: 12px;
-      background: #9333ea;
-      color: #fff;
-      text-decoration: none;
-      font-weight: bold;
-      font-size: 14px;
-      cursor: pointer;
-      position: relative;
-      z-index: 10;
+      display: inline-block; padding: 11px 20px; border-radius: 12px;
+      background: #9333ea; color: #fff; text-decoration: none; font-weight: bold; font-size: 14px;
     }
-    .home-btn:hover { background: #7e22ce; }
-
     .search-panel {
-      background: rgba(22, 18, 40, 0.92);
-      border: 1px solid rgba(168, 85, 247, 0.3);
-      border-radius: 18px;
-      padding: 18px;
-      margin-bottom: 22px;
+      background: rgba(22, 18, 40, 0.92); border: 1px solid rgba(168, 85, 247, 0.3);
+      border-radius: 18px; padding: 18px; margin-bottom: 22px;
     }
-    .search-box {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
+    .search-box { display: flex; gap: 10px; flex-wrap: wrap; }
     .search-box input {
-      flex: 1;
-      min-width: 220px;
-      padding: 13px 16px;
-      border-radius: 12px;
-      border: 1px solid rgba(192, 132, 252, 0.35);
-      background: rgba(12, 10, 24, 0.9);
-      color: #fff;
-      font-size: 15px;
-      outline: none;
+      flex: 1; min-width: 220px; padding: 13px 16px; border-radius: 12px;
+      border: 1px solid rgba(192, 132, 252, 0.35); background: rgba(12, 10, 24, 0.9);
+      color: #fff; font-size: 15px; outline: none;
     }
     .search-box button {
-      padding: 13px 22px;
-      border: none;
-      border-radius: 12px;
-      background: #a855f7;
-      color: #fff;
-      font-weight: bold;
-      font-size: 15px;
-      cursor: pointer;
+      padding: 13px 22px; border: none; border-radius: 12px;
+      background: #a855f7; color: #fff; font-weight: bold; font-size: 15px; cursor: pointer;
     }
-    .search-box button:hover { background: #9333ea; }
-    .status {
-      margin-top: 10px;
-      font-size: 13px;
-      color: #cbd5e1;
+    .quick-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .tag-btn {
+      background: rgba(168, 85, 247, 0.18); color: #e9d5ff; border: 1px solid rgba(168, 85, 247, 0.4);
+      padding: 6px 12px; border-radius: 999px; font-size: 12px; cursor: pointer;
     }
-
+    .status { margin-top: 12px; font-size: 13px; color: #cbd5e1; line-height: 1.5; }
     .section-title {
-      font-size: 18px;
-      color: #e9d5ff;
-      margin: 22px 0 12px;
-      border-right: 4px solid #a855f7;
-      padding-right: 10px;
+      font-size: 18px; color: #e9d5ff; margin: 22px 0 12px;
+      border-right: 4px solid #a855f7; padding-right: 10px;
     }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-      gap: 16px;
-    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
     .manga-card {
-      background: rgba(24, 20, 44, 0.92);
-      border: 1px solid rgba(168, 85, 247, 0.25);
-      border-radius: 16px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
+      background: rgba(24, 20, 44, 0.92); border: 1px solid rgba(168, 85, 247, 0.25);
+      border-radius: 16px; overflow: hidden; display: flex; flex-direction: column;
     }
-    .manga-card img {
-      width: 100%;
-      height: 290px;
-      object-fit: cover;
-      background: #141124;
-    }
-    .manga-body {
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      flex: 1;
-    }
-    .manga-title {
-      font-size: 15px;
-      font-weight: bold;
-      color: #fff;
-      line-height: 1.4;
-    }
-    .manga-meta {
-      font-size: 12px;
-      color: #cbd5e1;
-    }
-    .card-actions {
-      margin-top: auto;
-      display: flex;
-      gap: 8px;
-      padding-top: 8px;
-    }
+    .manga-card img { width: 100%; height: 290px; object-fit: cover; background: #141124; }
+    .manga-body { padding: 14px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+    .manga-title { font-size: 15px; font-weight: bold; color: #fff; line-height: 1.4; }
+    .manga-meta { font-size: 12px; color: #cbd5e1; }
+    .card-actions { margin-top: auto; display: flex; gap: 8px; padding-top: 8px; }
     .small-btn {
-      flex: 1;
-      padding: 9px 10px;
-      border-radius: 10px;
-      border: none;
-      font-size: 12px;
-      font-weight: bold;
-      cursor: pointer;
-      text-decoration: none;
-      text-align: center;
+      flex: 1; padding: 9px 10px; border-radius: 10px; border: none;
+      font-size: 12px; font-weight: bold; cursor: pointer; text-decoration: none; text-align: center;
     }
     .save-btn { background: #7e22ce; color: #fff; }
     .link-btn { background: rgba(255, 255, 255, 0.12); color: #f8fafc; }
-
-    .saved-list {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-      gap: 12px;
-    }
+    .saved-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
     .saved-item {
-      background: rgba(24, 20, 44, 0.92);
-      border: 1px solid rgba(168, 85, 247, 0.3);
-      border-radius: 14px;
-      padding: 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
+      background: rgba(24, 20, 44, 0.92); border: 1px solid rgba(168, 85, 247, 0.3);
+      border-radius: 14px; padding: 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
     }
     .saved-item strong { display: block; font-size: 14px; color: #f3e8ff; }
     .saved-item span { font-size: 12px; color: #cbd5e1; }
     .del-btn {
-      background: rgba(239, 68, 68, 0.2);
-      color: #fca5a5;
-      border: 1px solid rgba(239, 68, 68, 0.4);
-      padding: 7px 11px;
-      border-radius: 9px;
-      cursor: pointer;
-      font-size: 12px;
+      background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4);
+      padding: 7px 11px; border-radius: 9px; cursor: pointer; font-size: 12px;
     }
   </style>
 </head>
@@ -196,9 +89,15 @@
 
     <div class="search-panel">
       <form class="search-box" id="searchForm">
-        <input type="text" id="searchInput" placeholder="اكتب اسم المانغا (مثال: Solo Leveling, Berserk, One Piece, Vagabond)..." required />
+        <input type="text" id="searchInput" placeholder="اكتب اسم المانغا (مثال: Black Clover, Solo Leveling, Berserk)..." required />
         <button type="submit">بحث شامل</button>
       </form>
+      <div class="quick-tags">
+        <button type="button" class="tag-btn" onclick="quickSearch('Black Clover')">Black Clover</button>
+        <button type="button" class="tag-btn" onclick="quickSearch('Solo Leveling')">Solo Leveling</button>
+        <button type="button" class="tag-btn" onclick="quickSearch('One Piece')">One Piece</button>
+        <button type="button" class="tag-btn" onclick="quickSearch('Berserk')">Berserk</button>
+      </div>
       <div class="status" id="statusText">جاري تحميل أشهر المانغات...</div>
     </div>
 
@@ -215,15 +114,11 @@
     const statusText = document.getElementById("statusText");
     const resultsGrid = document.getElementById("resultsGrid");
     const savedList = document.getElementById("savedList");
-
     const STORAGE_KEY = "my_saved_manga_list_v1";
 
     function getSaved() {
-      try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-      } catch {
-        return [];
-      }
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); }
+      catch { return []; }
     }
 
     function setSaved(list) {
@@ -299,31 +194,49 @@
       }).join("");
     }
 
-    async function loadTopManga() {
+    async function fetchWithTimeout(url, ms = 9000) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), ms);
       try {
-        const res = await fetch("https://api.jikan.moe/v4/top/manga?limit=12");
-        const data = await res.json();
-        renderMangaList(data.data);
-        statusText.textContent = "تم عرض أشهر المانغات. اكتب أي اسم في البحث للوصول لنتائج أوسع.";
-      } catch {
-        statusText.textContent = "تعذر الاتصال بقاعدة البيانات الآن، جرّب البحث باسم مانغا محددة.";
+        const res = await fetch(url, { signal: controller.signal });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return await res.json();
+      } finally {
+        clearTimeout(timer);
       }
     }
 
-    searchForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const q = searchInput.value.trim();
-      if (!q) return;
+    async function runSearch(q) {
       statusText.textContent = `جاري البحث عن "${q}"...`;
       resultsGrid.innerHTML = "";
       try {
-        const res = await fetch(`https://api.jikan.moe/v4/manga?q=${encodeURIComponent(q)}&limit=24`);
-        const data = await res.json();
+        const data = await fetchWithTimeout(`https://api.jikan.moe/v4/manga?q=${encodeURIComponent(q)}&limit=20`);
         renderMangaList(data.data);
         statusText.textContent = `نتائج البحث عن "${q}" (${data.data?.length || 0} نتيجة).`;
-      } catch {
-        statusText.textContent = "حدث خطأ أثناء البحث، تأكد من الاتصال بالإنترنت وأعد المحاولة.";
+      } catch (err) {
+        statusText.textContent = `تعذر إتمام البحث الآن (${err.name === "AbortError" ? "انتهت مهلة الانتظار" : err.message}). جرّب مرة أخرى بعد قليل أو جرّب شبكة أخرى.`;
       }
+    }
+
+    window.quickSearch = function(name) {
+      searchInput.value = name;
+      runSearch(name);
+    };
+
+    async function loadTopManga() {
+      try {
+        const data = await fetchWithTimeout("https://api.jikan.moe/v4/top/manga?limit=12");
+        renderMangaList(data.data);
+        statusText.textContent = "تم عرض أشهر المانغات. اكتب أي اسم في البحث للوصول لنتائج أوسع.";
+      } catch (err) {
+        statusText.textContent = `تعذر تحميل القائمة الأولية (${err.name === "AbortError" ? "انتهت مهلة الانتظار" : err.message}). يمكنك البحث مباشرة بالاسم.`;
+      }
+    }
+
+    searchForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const q = searchInput.value.trim();
+      if (q) runSearch(q);
     });
 
     renderSaved();
