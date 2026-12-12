@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ركن الأنمي والمانغا</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      min-height: 100vh;
+      background: linear-gradient(rgba(10, 8, 20, 0.78), rgba(10, 8, 20, 0.88)), url("bg.jpg") center/cover no-repeat fixed;
+      color: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+    .box {
+      width: 100%;
+      max-width: 520px;
+      background: rgba(20, 17, 36, 0.88);
+      border: 1px solid rgba(168, 85, 247, 0.35);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    }
+    h1 { color: #c084fc; font-size: 26px; margin-bottom: 8px; text-align: center; }
+    .sub { color: #cbd5e1; font-size: 14px; text-align: center; margin-bottom: 20px; }
+    .card {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      border-right: 4px solid #9333ea;
+    }
+    .card h2 { font-size: 17px; margin-bottom: 4px; color: #f3e8ff; }
+    .card p { font-size: 13px; color: #cbd5e1; }
+    .actions { display: flex; gap: 10px; margin-top: 18px; }
+    .btn {
+      flex: 1;
+      text-align: center;
+      text-decoration: none;
+      padding: 12px;
+      border-radius: 12px;
+      font-weight: bold;
+      font-size: 14px;
+      background: #9333ea;
+      color: #fff;
+    }
+    .btn.secondary { background: rgba(255, 255, 255, 0.12); }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1>قائمة الأنمي والمانغا</h1>
+    <p class="sub">مساحتك لمتابعة الحلقات والفصول وأحدث ما تشاهده وتقرأه</p>
+
+    <div class="card">
+      <h2>الأنمي الحالي</h2>
+      <p>أضف هنا اسم الأنمي ورقم الحلقة أو الموسم الذي وصلت إليه.</p>
+    </div>
+
+    <div class="card">
+      <h2>المانغا الحالية</h2>
+      <p>أضف هنا اسم المانغا ورقم الفصل الأخير الذي قرأته.</p>
+    </div>
+
+    <div class="card">
+      <h2>قائمة الانتظار</h2>
+      <p>أعمال ناوي تبدأها قريباً أو ترشحها لغيرك.</p>
+    </div>
+
+    <div class="actions">
+      <a class="btn" href="index.html">الرجوع للرئيسية</a>
+    </div>
+  </div>
+</body>
+</html>
