@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>مملكة الظلال — الأنمي والمانغا</title>
+  <title>مملكة الظلال — الأنمي والمانغا وبوت ريزي</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body {
@@ -20,22 +20,27 @@
     .bg-video-wrap {
       position: fixed;
       inset: 0;
-      z-index: -2;
+      z-index: 0;
       overflow: hidden;
       background: #0b0d10;
+      pointer-events: none;
     }
     .bg-video-wrap video {
       width: 100%;
       height: 100%;
       object-fit: cover;
+      display: block;
     }
     .bg-overlay {
       position: fixed;
       inset: 0;
-      z-index: -1;
+      z-index: 1;
       background: rgba(10, 12, 16, 0.34);
+      pointer-events: none;
     }
     .hero-card {
+      position: relative;
+      z-index: 2;
       width: 100%;
       max-width: 560px;
       text-align: center;
@@ -126,9 +131,9 @@
   </style>
 </head>
 <body>
-  <div class="bg-video-wrap">
-    <video autoplay loop muted playsinline>
-      <source src="bg-video.mp4" type="video/mp4" />
+  <div class="bg-video-wrap" id="bgVideoWrap">
+    <video id="bgVideo" autoplay loop muted playsinline preload="auto" poster="bg.jpg">
+      <source src="./bg-video.mp4" type="video/mp4" />
     </video>
   </div>
   <div class="bg-overlay"></div>
@@ -149,7 +154,24 @@
         <span>دخول قسم المانغا</span>
         <span class="gem">❖</span>
       </a>
+      <a class="royal-btn" href="./reze.html">
+        <span class="gem">⚡</span>
+        <span>تنصيب بوت ريزي</span>
+        <span class="gem">⚡</span>
+      </a>
     </div>
   </main>
+
+  <script>
+    (function ensureBgVideo() {
+      const v = document.getElementById("bgVideo");
+      if (!v) return;
+      v.muted = true;
+      const tryPlay = () => v.play().catch(() => {});
+      tryPlay();
+      document.addEventListener("touchstart", tryPlay, { once: true, passive: true });
+      document.addEventListener("click", tryPlay, { once: true, passive: true });
+    })();
+  </script>
 </body>
 </html>
