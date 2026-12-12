@@ -3,76 +3,331 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ركن الأنمي والمانغا</title>
+  <title>موسوعة وبحث المانغا والأنمي</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body {
       min-height: 100vh;
-      background: linear-gradient(rgba(10, 8, 20, 0.78), rgba(10, 8, 20, 0.88)), url("bg.jpg") center/cover no-repeat fixed;
-      color: #fff;
+      background: linear-gradient(rgba(9, 7, 18, 0.84), rgba(9, 7, 18, 0.94)), url("bg.jpg") center/cover no-repeat fixed;
+      color: #f8fafc;
+      padding: 20px 14px 50px;
+    }
+    .container {
+      max-width: 1050px;
+      margin: 0 auto;
+    }
+    .top-bar {
       display: flex;
-      justify-content: center;
+      flex-wrap: wrap;
+      justify-content: space-between;
       align-items: center;
-      padding: 20px;
-    }
-    .box {
-      width: 100%;
-      max-width: 520px;
-      background: rgba(20, 17, 36, 0.88);
+      gap: 12px;
+      background: rgba(22, 18, 40, 0.9);
       border: 1px solid rgba(168, 85, 247, 0.35);
-      border-radius: 20px;
-      padding: 24px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+      border-radius: 18px;
+      padding: 16px 20px;
+      margin-bottom: 20px;
     }
-    h1 { color: #c084fc; font-size: 26px; margin-bottom: 8px; text-align: center; }
-    .sub { color: #cbd5e1; font-size: 14px; text-align: center; margin-bottom: 20px; }
-    .card {
-      background: rgba(255, 255, 255, 0.05);
-      border-radius: 14px;
-      padding: 14px 16px;
-      margin-bottom: 12px;
-      border-right: 4px solid #9333ea;
+    .top-bar h1 {
+      font-size: 22px;
+      color: #d8b4fe;
     }
-    .card h2 { font-size: 17px; margin-bottom: 4px; color: #f3e8ff; }
-    .card p { font-size: 13px; color: #cbd5e1; }
-    .actions { display: flex; gap: 10px; margin-top: 18px; }
-    .btn {
-      flex: 1;
-      text-align: center;
-      text-decoration: none;
-      padding: 12px;
+    .top-bar p {
+      font-size: 13px;
+      color: #cbd5e1;
+      margin-top: 4px;
+    }
+    .home-btn {
+      display: inline-block;
+      padding: 11px 20px;
       border-radius: 12px;
-      font-weight: bold;
-      font-size: 14px;
       background: #9333ea;
       color: #fff;
+      text-decoration: none;
+      font-weight: bold;
+      font-size: 14px;
+      cursor: pointer;
+      position: relative;
+      z-index: 10;
     }
-    .btn.secondary { background: rgba(255, 255, 255, 0.12); }
+    .home-btn:hover { background: #7e22ce; }
+
+    .search-panel {
+      background: rgba(22, 18, 40, 0.92);
+      border: 1px solid rgba(168, 85, 247, 0.3);
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 22px;
+    }
+    .search-box {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .search-box input {
+      flex: 1;
+      min-width: 220px;
+      padding: 13px 16px;
+      border-radius: 12px;
+      border: 1px solid rgba(192, 132, 252, 0.35);
+      background: rgba(12, 10, 24, 0.9);
+      color: #fff;
+      font-size: 15px;
+      outline: none;
+    }
+    .search-box button {
+      padding: 13px 22px;
+      border: none;
+      border-radius: 12px;
+      background: #a855f7;
+      color: #fff;
+      font-weight: bold;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    .search-box button:hover { background: #9333ea; }
+    .status {
+      margin-top: 10px;
+      font-size: 13px;
+      color: #cbd5e1;
+    }
+
+    .section-title {
+      font-size: 18px;
+      color: #e9d5ff;
+      margin: 22px 0 12px;
+      border-right: 4px solid #a855f7;
+      padding-right: 10px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 16px;
+    }
+    .manga-card {
+      background: rgba(24, 20, 44, 0.92);
+      border: 1px solid rgba(168, 85, 247, 0.25);
+      border-radius: 16px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .manga-card img {
+      width: 100%;
+      height: 290px;
+      object-fit: cover;
+      background: #141124;
+    }
+    .manga-body {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+    .manga-title {
+      font-size: 15px;
+      font-weight: bold;
+      color: #fff;
+      line-height: 1.4;
+    }
+    .manga-meta {
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+    .card-actions {
+      margin-top: auto;
+      display: flex;
+      gap: 8px;
+      padding-top: 8px;
+    }
+    .small-btn {
+      flex: 1;
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: none;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+      text-decoration: none;
+      text-align: center;
+    }
+    .save-btn { background: #7e22ce; color: #fff; }
+    .link-btn { background: rgba(255, 255, 255, 0.12); color: #f8fafc; }
+
+    .saved-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 12px;
+    }
+    .saved-item {
+      background: rgba(24, 20, 44, 0.92);
+      border: 1px solid rgba(168, 85, 247, 0.3);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .saved-item strong { display: block; font-size: 14px; color: #f3e8ff; }
+    .saved-item span { font-size: 12px; color: #cbd5e1; }
+    .del-btn {
+      background: rgba(239, 68, 68, 0.2);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      padding: 7px 11px;
+      border-radius: 9px;
+      cursor: pointer;
+      font-size: 12px;
+    }
   </style>
 </head>
 <body>
-  <div class="box">
-    <h1>قائمة الأنمي والمانغا</h1>
-    <p class="sub">مساحتك لمتابعة الحلقات والفصول وأحدث ما تشاهده وتقرأه</p>
-
-    <div class="card">
-      <h2>الأنمي الحالي</h2>
-      <p>أضف هنا اسم الأنمي ورقم الحلقة أو الموسم الذي وصلت إليه.</p>
+  <div class="container">
+    <div class="top-bar">
+      <div>
+        <h1>موسوعة المانغا الشاملة</h1>
+        <p>ابحث عن أي مانغا بالاسم واكتشف الفصول والتقييمات واحفظ قائمتك الشخصية</p>
+      </div>
+      <a class="home-btn" href="./index.html">الرجوع للرئيسية</a>
     </div>
 
-    <div class="card">
-      <h2>المانغا الحالية</h2>
-      <p>أضف هنا اسم المانغا ورقم الفصل الأخير الذي قرأته.</p>
+    <div class="search-panel">
+      <form class="search-box" id="searchForm">
+        <input type="text" id="searchInput" placeholder="اكتب اسم المانغا (مثال: Solo Leveling, Berserk, One Piece, Vagabond)..." required />
+        <button type="submit">بحث شامل</button>
+      </form>
+      <div class="status" id="statusText">جاري تحميل أشهر المانغات...</div>
     </div>
 
-    <div class="card">
-      <h2>قائمة الانتظار</h2>
-      <p>أعمال ناوي تبدأها قريباً أو ترشحها لغيرك.</p>
-    </div>
+    <h2 class="section-title">نتائج البحث والموسوعة</h2>
+    <div class="grid" id="resultsGrid"></div>
 
-    <div class="actions">
-      <a class="btn" href="index.html">الرجوع للرئيسية</a>
-    </div>
+    <h2 class="section-title">قائمتي المحفوظة</h2>
+    <div class="saved-list" id="savedList"></div>
   </div>
+
+  <script>
+    const searchForm = document.getElementById("searchForm");
+    const searchInput = document.getElementById("searchInput");
+    const statusText = document.getElementById("statusText");
+    const resultsGrid = document.getElementById("resultsGrid");
+    const savedList = document.getElementById("savedList");
+
+    const STORAGE_KEY = "my_saved_manga_list_v1";
+
+    function getSaved() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    function setSaved(list) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      renderSaved();
+    }
+
+    function renderSaved() {
+      const list = getSaved();
+      if (!list.length) {
+        savedList.innerHTML = '<div class="status">لم تحفظ أي مانغا بعد. اضغط "حفظ" على أي عمل يعجبك.</div>';
+        return;
+      }
+      savedList.innerHTML = list.map((item, idx) => `
+        <div class="saved-item">
+          <div>
+            <strong>${item.title}</strong>
+            <span>الفصول: ${item.chapters || "مستمرة"} • التقييم: ${item.score || "غير محدد"}</span>
+          </div>
+          <button class="del-btn" onclick="removeManga(${idx})">حذف</button>
+        </div>
+      `).join("");
+    }
+
+    window.removeManga = function(idx) {
+      const list = getSaved();
+      list.splice(idx, 1);
+      setSaved(list);
+    };
+
+    window.saveManga = function(encoded) {
+      const item = JSON.parse(decodeURIComponent(encoded));
+      const list = getSaved();
+      if (!list.some(m => m.mal_id === item.mal_id)) {
+        list.unshift(item);
+        setSaved(list);
+        statusText.textContent = `تمت إضافة "${item.title}" إلى قائمتك المحفوظة.`;
+      } else {
+        statusText.textContent = `"${item.title}" موجودة بالفعل في قائمتك.`;
+      }
+    };
+
+    function renderMangaList(items) {
+      if (!items || !items.length) {
+        resultsGrid.innerHTML = '<div class="status">لا توجد نتائج مطابقة لهذا الاسم.</div>';
+        return;
+      }
+      resultsGrid.innerHTML = items.map(m => {
+        const title = m.title_english || m.title || "بدون عنوان";
+        const img = m.images?.jpg?.large_image_url || m.images?.jpg?.image_url || "bg.jpg";
+        const chapters = m.chapters ? `${m.chapters} فصل` : "مستمرة";
+        const score = m.score ? `⭐ ${m.score}` : "بدون تقييم";
+        const payload = encodeURIComponent(JSON.stringify({
+          mal_id: m.mal_id,
+          title: m.title,
+          chapters: m.chapters || "مستمرة",
+          score: m.score || "غير محدد"
+        }));
+
+        return `
+          <div class="manga-card">
+            <img src="${img}" alt="${title}" loading="lazy" />
+            <div class="manga-body">
+              <div class="manga-title">${m.title}</div>
+              <div class="manga-meta">${chapters} • ${score} • ${m.status || ""}</div>
+              <div class="card-actions">
+                <button class="small-btn save-btn" onclick="saveManga('${payload}')">حفظ</button>
+                <a class="small-btn link-btn" href="${m.url}" target="_blank" rel="noopener">التفاصيل</a>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function loadTopManga() {
+      try {
+        const res = await fetch("https://api.jikan.moe/v4/top/manga?limit=12");
+        const data = await res.json();
+        renderMangaList(data.data);
+        statusText.textContent = "تم عرض أشهر المانغات. اكتب أي اسم في البحث للوصول لنتائج أوسع.";
+      } catch {
+        statusText.textContent = "تعذر الاتصال بقاعدة البيانات الآن، جرّب البحث باسم مانغا محددة.";
+      }
+    }
+
+    searchForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const q = searchInput.value.trim();
+      if (!q) return;
+      statusText.textContent = `جاري البحث عن "${q}"...`;
+      resultsGrid.innerHTML = "";
+      try {
+        const res = await fetch(`https://api.jikan.moe/v4/manga?q=${encodeURIComponent(q)}&limit=24`);
+        const data = await res.json();
+        renderMangaList(data.data);
+        statusText.textContent = `نتائج البحث عن "${q}" (${data.data?.length || 0} نتيجة).`;
+      } catch {
+        statusText.textContent = "حدث خطأ أثناء البحث، تأكد من الاتصال بالإنترنت وأعد المحاولة.";
+      }
+    });
+
+    renderSaved();
+    loadTopManga();
+  </script>
 </body>
 </html>
