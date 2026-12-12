@@ -152,7 +152,7 @@
     window.saveManga = function(encoded) {
       const item = JSON.parse(decodeURIComponent(encoded));
       const list = getSaved();
-      if (!list.some(m => m.mal_id === item.mal_id)) {
+      if (!list.some(m => m.id === item.id)) {
         list.unshift(item);
         setSaved(list);
         statusText.textContent = `تمت إضافة "${item.title}" إلى قائمتك المحفوظة.`;
@@ -161,18 +161,16 @@
       }
     };
 
-    function renderMangaList(items) {
+    function renderNormalizedList(items) {
       if (!items || !items.length) {
         resultsGrid.innerHTML = '<div class="status">لا توجد نتائج مطابقة لهذا الاسم.</div>';
         return;
       }
       resultsGrid.innerHTML = items.map(m => {
-        const title = m.title_english || m.title || "بدون عنوان";
-        const img = m.images?.jpg?.large_image_url || m.images?.jpg?.image_url || "bg.jpg";
-        const chapters = m.chapters ? `${m.chapters} فصل` : "مستمرة";
-        const score = m.score ? `⭐ ${m.score}` : "بدون تقييم";
+        const chaptersText = m.chapters ? `${m.chapters} فصل` : "مستمرة";
+        const scoreText = m.score ? `⭐ ${m.score}` : "بدون تقييم";
         const payload = encodeURIComponent(JSON.stringify({
-          mal_id: m.mal_id,
+          id: m.id,
           title: m.title,
           chapters: m.chapters || "مستمرة",
           score: m.score || "غير محدد"
@@ -180,10 +178,10 @@
 
         return `
           <div class="manga-card">
-            <img src="${img}" alt="${title}" loading="lazy" />
+            <img src="${m.image}" alt="${m.title}" loading="lazy" />
             <div class="manga-body">
               <div class="manga-title">${m.title}</div>
-              <div class="manga-meta">${chapters} • ${score} • ${m.status || ""}</div>
+              <div class="manga-meta">${chaptersText} • ${scoreText} • ${m.status || ""}</div>
               <div class="card-actions">
                 <button class="small-btn save-btn" onclick="saveManga('${payload}')">حفظ</button>
                 <a class="small-btn link-btn" href="${m.url}" target="_blank" rel="noopener">التفاصيل</a>
@@ -194,11 +192,11 @@
       }).join("");
     }
 
-    async function fetchWithTimeout(url, ms = 9000) {
+    async function fetchWithTimeout(url, options = {}, ms = 7000) {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), ms);
       try {
-        const res = await fetch(url, { signal: controller.signal });
+        const res = await fetch(url, { ...options, signal: controller.signal });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         return await res.json();
       } finally {
@@ -206,15 +204,60 @@
       }
     }
 
+    async function searchAniList(q = "", topOnly = false) {
+      const query = topOnly
+        ? `query { Page(perPage: 12) { media(type: MANGA, sort: POPULARITY_DESC) { id title { romaji english } coverImage { large } chapters averageScore status siteUrl } } }`
+        : `query ($search: String!) { Page(perPage: 20) { media(type: MANGA, search: $search) { id title { romaji english } coverImage { large } chapters averageScore status siteUrl } } }`;
+
+      const data = await fetchWithTimeout("https://graphql.anilist.co", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify({ query, variables: topOnly ? {} : { search: q } })
+      }, 8000);
+
+      const media = data?.data?.Page?.media || [];
+      return media.map(item => ({
+        id: `al-${item.id}`,
+        title: item.title?.english || item.title?.romaji || "بدون عنوان",
+        image: item.coverImage?.large || "bg.jpg",
+        chapters: item.chapters || null,
+        score: item.averageScore ? (item.averageScore / 10).toFixed(1) : null,
+        status: item.status || "",
+        url: item.siteUrl || "https://anilist.co"
+      }));
+    }
+
+    async function searchJikan(q = "", topOnly = false) {
+      const url = topOnly
+        ? "https://api.jikan.moe/v4/top/manga?limit=12"
+        : `https://api.jikan.moe/v4/manga?q=${encodeURIComponent(q)}&limit=20`;
+      const data = await fetchWithTimeout(url, {}, 6500);
+      return (data?.data || []).map(m => ({
+        id: `mal-${m.mal_id}`,
+        title: m.title_english || m.title || "بدون عنوان",
+        image: m.images?.jpg?.large_image_url || m.images?.jpg?.image_url || "bg.jpg",
+        chapters: m.chapters || null,
+        score: m.score || null,
+        status: m.status || "",
+        url: m.url || "https://myanimelist.net"
+      }));
+    }
+
     async function runSearch(q) {
       statusText.textContent = `جاري البحث عن "${q}"...`;
       resultsGrid.innerHTML = "";
       try {
-        const data = await fetchWithTimeout(`https://api.jikan.moe/v4/manga?q=${encodeURIComponent(q)}&limit=20`);
-        renderMangaList(data.data);
-        statusText.textContent = `نتائج البحث عن "${q}" (${data.data?.length || 0} نتيجة).`;
-      } catch (err) {
-        statusText.textContent = `تعذر إتمام البحث الآن (${err.name === "AbortError" ? "انتهت مهلة الانتظار" : err.message}). جرّب مرة أخرى بعد قليل أو جرّب شبكة أخرى.`;
+        const list = await searchJikan(q, false);
+        renderNormalizedList(list);
+        statusText.textContent = `نتائج البحث عن "${q}" (${list.length} نتيجة عبر Jikan).`;
+      } catch {
+        try {
+          const list = await searchAniList(q, false);
+          renderNormalizedList(list);
+          statusText.textContent = `نتائج البحث عن "${q}" (${list.length} نتيجة عبر المصدر البديل).`;
+        } catch {
+          statusText.textContent = "تعذر الوصول لخوادم البحث حالياً. جرّب فتح الموقع في متصفح Chrome خارجي أو غيّر الشبكة/بيانات الهاتف.";
+        }
       }
     }
 
@@ -225,11 +268,17 @@
 
     async function loadTopManga() {
       try {
-        const data = await fetchWithTimeout("https://api.jikan.moe/v4/top/manga?limit=12");
-        renderMangaList(data.data);
+        const list = await searchJikan("", true);
+        renderNormalizedList(list);
         statusText.textContent = "تم عرض أشهر المانغات. اكتب أي اسم في البحث للوصول لنتائج أوسع.";
-      } catch (err) {
-        statusText.textContent = `تعذر تحميل القائمة الأولية (${err.name === "AbortError" ? "انتهت مهلة الانتظار" : err.message}). يمكنك البحث مباشرة بالاسم.`;
+      } catch {
+        try {
+          const list = await searchAniList("", true);
+          renderNormalizedList(list);
+          statusText.textContent = "تم عرض أشهر المانغات عبر المصدر البديل.";
+        } catch {
+          statusText.textContent = "تعذر تحميل القائمة الأولية حالياً. يمكنك تجربة البحث بالاسم أو فتح الرابط في Chrome.";
+        }
       }
     }
 
