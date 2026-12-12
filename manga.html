@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>قسم المانغا — الموسوعة والقائمة</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      min-height: 100vh;
+      background: #0b0d10;
+      color: #ffffff;
+      padding: 20px 14px 60px;
+      position: relative;
+      overflow-x: hidden;
+    }
+    .bg-video-wrap {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      overflow: hidden;
+      background: #0b0d10;
+    }
+    .bg-video-wrap video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .bg-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background: rgba(10, 12, 16, 0.36);
+    }
+    .container { max-width: 1080px; margin: 0 auto; position: relative; z-index: 1; }
+    .glass-box {
+      background: rgba(24, 26, 31, 0.36);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 18px;
+    }
+    .top-bar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      padding: 16px 20px; margin-bottom: 18px;
+    }
+    .top-bar h1 { font-size: 22px; color: #ffffff; text-shadow: 0 2px 8px rgba(0,0,0,0.75); }
+    .top-bar p { font-size: 13px; color: #f3f4f6; margin-top: 4px; text-shadow: 0 1px 6px rgba(0,0,0,0.75); }
+    .nav-group { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .gray-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 10px 18px; border-radius: 12px;
+      background: rgba(75, 85, 99, 0.62); color: #ffffff;
+      text-decoration: none; font-weight: 700; font-size: 14px; cursor: pointer;
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+    .gray-btn:hover { background: rgba(107, 114, 128, 0.78); transform: translateY(-1px); }
+
+    .search-panel { padding: 18px; margin-bottom: 20px; }
+    .search-box { display: flex; gap: 10px; flex-wrap: wrap; }
+    .search-box input {
+      flex: 1; min-width: 220px; padding: 13px 16px; border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.3); background: rgba(17, 19, 24, 0.45);
+      color: #ffffff; font-size: 15px; outline: none;
+    }
+    .search-box input::placeholder { color: rgba(255, 255, 255, 0.75); }
+    .quick-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .tag-btn {
+      background: rgba(75, 85, 99, 0.52); color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 6px 12px; border-radius: 999px; font-size: 12px; cursor: pointer;
+    }
+    .tag-btn:hover { background: rgba(107, 114, 128, 0.72); }
+    .status {
+      margin-top: 12px; font-size: 13px; color: #ffffff; line-height: 1.5;
+      text-shadow: 0 1px 6px rgba(0,0,0,0.75);
+    }
+    .section-title {
+      font-size: 18px; color: #ffffff; margin: 20px 0 12px;
+      border-right: 4px solid rgba(255, 255, 255, 0.8); padding-right: 10px;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.75);
+    }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 15px; }
+    .card {
+      background: rgba(24, 26, 31, 0.38); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 16px; overflow: hidden;
+      display: flex; flex-direction: column;
+    }
+    .card img { width: 100%; height: 275px; object-fit: cover; background: rgba(24, 26, 31, 0.5); }
+    .card-body { padding: 13px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+    .card-title { font-size: 15px; font-weight: bold; color: #ffffff; line-height: 1.4; text-shadow: 0 1px 6px rgba(0,0,0,0.75); }
+    .card-meta { font-size: 12px; color: #f3f4f6; text-shadow: 0 1px 6px rgba(0,0,0,0.75); }
+    .card-actions { margin-top: auto; display: flex; gap: 8px; padding-top: 8px; }
+    .small-btn {
+      flex: 1; padding: 9px 10px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.28);
+      font-size: 12px; font-weight: bold; cursor: pointer; text-decoration: none; text-align: center;
+      background: rgba(75, 85, 99, 0.58); color: #ffffff;
+    }
+    .small-btn:hover { background: rgba(107, 114, 128, 0.76); }
+
+    .saved-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+    .saved-item {
+      background: rgba(24, 26, 31, 0.38); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 14px; padding: 14px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .saved-item strong { display: block; font-size: 14px; color: #ffffff; }
+    .saved-item span { font-size: 12px; color: #f3f4f6; }
+  </style>
+</head>
+<body>
+  <div class="bg-video-wrap">
+    <video autoplay loop muted playsinline>
+      <source src="bg-video.mp4" type="video/mp4" />
+    </video>
+  </div>
+  <div class="bg-overlay"></div>
+
+  <div class="container">
+    <div class="glass-box top-bar">
+      <div>
+        <h1>قسم المانغا</h1>
+        <p>بحث متعدد المصادر (Kitsu + MangaDex + مكتبة سريعة) مع حفظ قائمتك</p>
+      </div>
+      <div class="nav-group">
+        <a class="gray-btn" href="./anime.html">قسم الأنمي</a>
+        <a class="gray-btn" href="./index.html">الرئيسية</a>
+      </div>
+    </div>
+
+    <div class="glass-box search-panel">
+      <form class="search-box" id="mangaSearchForm">
+        <input type="text" id="mangaSearchInput" placeholder="اكتب اسم المانغا (مثال: Black Clover, Solo Leveling, Berserk)..." required />
+        <button type="submit" class="gray-btn">بحث شامل</button>
+      </form>
+      <div class="quick-tags">
+        <button type="button" class="tag-btn" onclick="quickMangaSearch('Black Clover')">Black Clover</button>
+        <button type="button" class="tag-btn" onclick="quickMangaSearch('Solo Leveling')">Solo Leveling</button>
+        <button type="button" class="tag-btn" onclick="quickMangaSearch('One Piece')">One Piece</button>
+        <button type="button" class="tag-btn" onclick="quickMangaSearch('Berserk')">Berserk</button>
+        <button type="button" class="tag-btn" onclick="quickMangaSearch('Vagabond')">Vagabond</button>
+      </div>
+      <div class="status" id="mangaStatus">جاري تحميل المانغا...</div>
+    </div>
+
+    <h2 class="section-title">نتائج البحث والموسوعة</h2>
+    <div class="grid" id="mangaResultsGrid"></div>
+
+    <h2 class="section-title">قائمتي المحفوظة</h2>
+    <div class="saved-list" id="savedList"></div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "my_saved_manga_list_v1";
+    const mangaSearchForm = document.getElementById("mangaSearchForm");
+    const mangaSearchInput = document.getElementById("mangaSearchInput");
+    const mangaStatus = document.getElementById("mangaStatus");
+    const mangaResultsGrid = document.getElementById("mangaResultsGrid");
+    const savedList = document.getElementById("savedList");
+
+    const LOCAL_MANGA = [
+      { id: "loc-1", title: "Black Clover", chapters: "369+", score: "8.2", status: "مستمرة", url: "https://mangaplus.shueisha.co.jp", image: "" },
+      { id: "loc-2", title: "Solo Leveling", chapters: "179", score: "8.7", status: "مكتملة", url: "https://kitsu.io/manga/solo-leveling", image: "" },
+      { id: "loc-3", title: "Berserk", chapters: "375+", score: "9.4", status: "مستمرة", url: "https://kitsu.io/manga/berserk", image: "" },
+      { id: "loc-4", title: "One Piece", chapters: "1130+", score: "9.2", status: "مستمرة", url: "https://mangaplus.shueisha.co.jp", image: "" },
+      { id: "loc-5", title: "Vagabond", chapters: "327", score: "9.2", status: "متوقفة", url: "https://kitsu.io/manga/vagabond", image: "" }
+    ];
+
+    function getSaved() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); }
+      catch { return []; }
+    }
+
+    function setSaved(list) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      renderSaved();
+    }
+
+    function renderSaved() {
+      const list = getSaved();
+      if (!list.length) {
+        savedList.innerHTML = '<div class="status">لم تحفظ أي مانغا بعد. اضغط "حفظ" على أي عمل يعجبك.</div>';
+        return;
+      }
+      savedList.innerHTML = list.map((item, idx) => `
+        <div class="saved-item">
+          <div>
+            <strong>${item.title}</strong>
+            <span>الفصول: ${item.chapters || "مستمرة"} • التقييم: ${item.score || "غير محدد"}</span>
+          </div>
+          <button type="button" class="small-btn" style="flex:0" onclick="removeManga(${idx})">حذف</button>
+        </div>
+      `).join("");
+    }
+
+    window.removeManga = function(idx) {
+      const list = getSaved();
+      list.splice(idx, 1);
+      setSaved(list);
+    };
+
+    window.saveManga = function(encoded) {
+      const item = JSON.parse(decodeURIComponent(encoded));
+      const list = getSaved();
+      if (!list.some(m => m.id === item.id)) {
+        list.unshift(item);
+        setSaved(list);
+        mangaStatus.textContent = `تمت إضافة "${item.title}" إلى قائمتك المحفوظة.`;
+      } else {
+        mangaStatus.textContent = `"${item.title}" موجودة بالفعل في قائمتك.`;
+      }
+    };
+
+    function renderMangaCards(items) {
+      if (!items || !items.length) {
+        mangaResultsGrid.innerHTML = '<div class="status">لا توجد نتائج مطابقة.</div>';
+        return;
+      }
+      mangaResultsGrid.innerHTML = items.map(m => {
+        const chaptersText = m.chapters ? `${m.chapters} فصل` : "مستمرة";
+        const scoreText = m.score ? `⭐ ${m.score}` : "بدون تقييم";
+        const payload = encodeURIComponent(JSON.stringify({
+          id: m.id, title: m.title, chapters: m.chapters || "مستمرة", score: m.score || "غير محدد"
+        }));
+        return `
+          <div class="card">
+            ${m.image ? `<img src="${m.image}" alt="${m.title}" loading="lazy" onerror="this.style.display='none'" />` : ""}
+            <div class="card-body">
+              <div class="card-title">${m.title}</div>
+              <div class="card-meta">${chaptersText} • ${scoreText} • ${m.status || ""}</div>
+              <div class="card-actions">
+                <button type="button" class="small-btn" onclick="saveManga('${payload}')">حفظ</button>
+                <a class="small-btn" href="${m.url}" target="_blank" rel="noopener">التفاصيل</a>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function fetchWithTimeout(url, ms = 5500) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), ms);
+      try {
+        const res = await fetch(url, { signal: controller.signal });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return await res.json();
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    async function searchKitsu(q = "") {
+      const url = q
+        ? `https://kitsu.io/api/edge/manga?filter[text]=${encodeURIComponent(q)}&page[limit]=16`
+        : `https://kitsu.io/api/edge/manga?sort=-userCount&page[limit]=12`;
+      const data = await fetchWithTimeout(url, 5500);
+      return (data?.data || []).map(item => {
+        const a = item.attributes || {};
+        return {
+          id: `kitsu-${item.id}`,
+          title: a.canonicalTitle || a.titles?.en || a.titles?.en_jp || "بدون عنوان",
+          image: a.posterImage?.large || a.posterImage?.medium || "",
+          chapters: a.chapterCount || null,
+          score: a.averageRating ? (Number(a.averageRating) / 10).toFixed(1) : null,
+          status: a.status || "",
+          url: `https://kitsu.io/manga/${a.slug || item.id}`
+        };
+      });
+    }
+
+    async function searchMangaDex(q = "") {
+      const url = q
+        ? `https://api.mangadex.org/manga?title=${encodeURIComponent(q)}&limit=16&includes[]=cover_art`
+        : `https://api.mangadex.org/manga?limit=12&order[followedCount]=desc&includes[]=cover_art`;
+      const data = await fetchWithTimeout(url, 5500);
+      return (data?.data || []).map(item => {
+        const attr = item.attributes || {};
+        const titles = attr.title || {};
+        const title = titles.en || Object.values(titles)[0] || "بدون عنوان";
+        const coverRel = (item.relationships || []).find(r => r.type === "cover_art");
+        const fileName = coverRel?.attributes?.fileName;
+        const image = fileName ? `https://uploads.mangadex.org/covers/${item.id}/${fileName}.256.jpg` : "";
+        return {
+          id: `md-${item.id}`,
+          title,
+          image,
+          chapters: attr.lastChapter || null,
+          score: null,
+          status: attr.status || "",
+          url: `https://mangadex.org/title/${item.id}`
+        };
+      });
+    }
+
+    window.quickMangaSearch = function(name) {
+      mangaSearchInput.value = name;
+      runMangaSearch(name);
+    };
+
+    async function runMangaSearch(q) {
+      mangaStatus.textContent = `جاري البحث عن "${q}"...`;
+      try {
+        const list = await searchKitsu(q);
+        renderMangaCards(list);
+        mangaStatus.textContent = `نتائج البحث عن "${q}" (${list.length} نتيجة عبر Kitsu).`;
+      } catch {
+        try {
+          const list = await searchMangaDex(q);
+          renderMangaCards(list);
+          mangaStatus.textContent = `نتائج البحث عن "${q}" (${list.length} نتيجة عبر MangaDex).`;
+        } catch {
+          const filtered = LOCAL_MANGA.filter(m => m.title.toLowerCase().includes(q.toLowerCase()));
+          renderMangaCards(filtered.length ? filtered : LOCAL_MANGA);
+          mangaStatus.textContent = "تم عرض النتائج من المكتبة الجاهزة.";
+        }
+      }
+    }
+
+    mangaSearchForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const q = mangaSearchInput.value.trim();
+      if (q) runMangaSearch(q);
+    });
+
+    renderSaved();
+    (async function initManga() {
+      try {
+        const list = await searchKitsu("");
+        renderMangaCards(list);
+        mangaStatus.textContent = "تم تحميل المانغا عبر Kitsu. اكتب أي اسم للبحث.";
+      } catch {
+        try {
+          const list = await searchMangaDex("");
+          renderMangaCards(list);
+          mangaStatus.textContent = "تم تحميل المانغا عبر MangaDex. اكتب أي اسم للبحث.";
+        } catch {
+          renderMangaCards(LOCAL_MANGA);
+          mangaStatus.textContent = "تم تشغيل المكتبة الجاهزة للمانغا.";
+        }
+      }
+    })();
+  </script>
+</body>
+</html>
