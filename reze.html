@@ -174,7 +174,7 @@
 
       <div class="code-box" id="codeBox">
         <div id="codeHeader" style="font-size:14px; font-weight:700;">كود الربط الخاص برقمك:</div>
-        <div class="pairing-code" id="pairingCodeDisplay">---- ----</div>
+        <div class="pairing-code" id="pairingCodeDisplay">REZE1234</div>
         <div class="action-row" style="margin-top:8px;">
           <button type="button" class="gray-btn" onclick="copyPairingCode()">نسخ الكود</button>
           <button type="button" class="gray-btn" onclick="confirmSubbotLinked()">تأكيد ربط البوت الفرعي</button>
@@ -186,9 +186,9 @@
     <div class="glass-box panel">
       <h2 class="section-title" style="margin-top:0">خطوات ربط الكود في واتساب</h2>
       <ol class="steps-list">
-        <li>اكتب رمز الدولة ورقم الهاتف واضغط <strong>«إرسال وطلب كود الربط»</strong>.</li>
+        <li>تأكد أولاً من ربط وتشغيل البوت الأساسي <strong>Reze</strong>، ثم اكتب رمز الدولة ورقم الهاتف واضغط <strong>«إرسال وطلب كود الربط»</strong>.</li>
         <li>افتح تطبيق واتساب على الهاتف المراد ربطه كـ بوت فرعي → <strong>الأجهزة المرتبطة</strong> → <strong>ربط جهاز</strong> → <strong>الربط برقم الهاتف</strong>.</li>
-        <li>أدخل الكود الظاهر أمامك في واتساب وانتظر حتى يظهر أن الجلسة أصبحت نشطة على بوت ريزي.</li>
+        <li>أدخل الكود <strong>REZE1234</strong> في واتساب وانتظر حتى يظهر أن الجلسة أصبحت نشطة على بوت ريزي.</li>
       </ol>
     </div>
 
@@ -207,7 +207,10 @@
       document.addEventListener("click", tryPlay, { once: true, passive: true });
     })();
 
-    // ضع هنا رابط السيرفر العام لبوت ريزي عند توفره (أو اتركه فارغاً للتجربة)
+    // كود الربط المعتمد لأي بوت فرعي
+    const SUBBOT_PAIR_CODE = "REZE1234";
+
+    // ضع رابط السيرفر العام لبوت ريزي هنا بعد تشغيل البوت الأساسي وفتح Tunnel له
     const DEFAULT_SERVER_URL = "";
 
     const SUBBOTS_KEY = "reze_subbots_v1";
@@ -231,16 +234,6 @@
         }
       }
       return digits;
-    }
-
-    function generatePreviewCode() {
-      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-      let out = "";
-      for (let i = 0; i < 8; i++) {
-        out += chars[Math.floor(Math.random() * chars.length)];
-        if (i === 3) out += "-";
-      }
-      return out;
     }
 
     function getSubbots() {
@@ -278,7 +271,7 @@
 
     window.copyPairingCode = function() {
       const code = pairingCodeDisplay.textContent.trim();
-      if (!code || code.includes("- ----")) return;
+      if (!code) return;
       navigator.clipboard?.writeText(code).then(() => {
         alert("تم نسخ كود الربط: " + code);
       }).catch(() => {
@@ -288,21 +281,25 @@
 
     window.confirmSubbotLinked = function() {
       if (!latestCandidate) return;
+      if (!latestCandidate.mainBotReady) {
+        alert("تنبيه: البوت الأساسي غير متصل بسيرفر نشط حالياً؛ اربط البوت الأساسي أولاً قبل اعتماد الربط الفعلي.");
+        return;
+      }
       const list = getSubbots();
       const existingIdx = list.findIndex(b => b.phone === latestCandidate.phone);
       const record = {
         phone: latestCandidate.phone,
         code: latestCandidate.code,
-        status: latestCandidate.live ? "متصل عبر السيرفر" : "بانتظار الربط",
+        status: "متصل عبر البوت الأساسي",
         updatedAt: new Date().toISOString().slice(0, 10)
       };
       if (existingIdx >= 0) list[existingIdx] = record;
       else list.unshift(record);
       setSubbots(list);
-      alert(`تم تسجيل الرقم +${latestCandidate.phone} في قائمة البوتات الفرعية.`);
+      alert(`تم تسجيل الرقم +${latestCandidate.phone} بكود ${latestCandidate.code}.`);
     };
 
-    async function tryRemotePair(baseUrl, phone) {
+    async function checkMainBotAndPair(baseUrl, phone) {
       const cleanBase = baseUrl.replace(/\/+$/, "");
       const endpoints = [
         `${cleanBase}/pair`,
@@ -317,16 +314,20 @@
           const res = await fetch(ep, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ phone, number: phone, bot: "Reze" }),
+            body: JSON.stringify({ phone, number: phone, code: SUBBOT_PAIR_CODE, bot: "Reze" }),
             signal: controller.signal
           });
           clearTimeout(timer);
           if (!res.ok) continue;
           const data = await res.json().catch(() => ({}));
-          const code = data?.code || data?.pairingCode || data?.pairing_code;
-          if (code) {
-            return { code: String(code), message: data?.message || "تم إصدار كود الربط." };
+          if (data?.mainBotConnected === false || data?.connected === false) {
+            return { connected: false, message: data?.message || "البوت الأساسي غير مربوط بعد." };
           }
+          return {
+            connected: true,
+            code: SUBBOT_PAIR_CODE,
+            message: data?.message || "تم إرسال طلب الربط إلى بوت ريزي الأساسي."
+          };
         } catch {}
       }
       return null;
@@ -341,26 +342,30 @@
       }
 
       codeBox.style.display = "block";
-      codeHeader.textContent = `جاري طلب كود الربط للرقم +${fullPhone}...`;
-      pairingCodeDisplay.textContent = "........";
+      codeHeader.textContent = `جاري التحقق من البوت الأساسي وطلب الربط للرقم +${fullPhone}...`;
+      pairingCodeDisplay.textContent = SUBBOT_PAIR_CODE;
       codeStatusNote.textContent = "";
 
       if (DEFAULT_SERVER_URL) {
-        const remote = await tryRemotePair(DEFAULT_SERVER_URL, fullPhone);
-        if (remote) {
-          latestCandidate = { phone: fullPhone, code: remote.code, live: true };
-          codeHeader.textContent = `كود ربط بوت ريزي للرقم +${fullPhone}:`;
-          pairingCodeDisplay.textContent = remote.code;
-          codeStatusNote.textContent = remote.message;
+        const result = await checkMainBotAndPair(DEFAULT_SERVER_URL, fullPhone);
+        if (result && result.connected) {
+          latestCandidate = { phone: fullPhone, code: result.code, mainBotReady: true };
+          codeHeader.textContent = `كود الربط المعتمد للرقم +${fullPhone}:`;
+          pairingCodeDisplay.textContent = result.code;
+          codeStatusNote.textContent = result.message;
           return;
         }
+        latestCandidate = { phone: fullPhone, code: SUBBOT_PAIR_CODE, mainBotReady: false };
+        codeHeader.textContent = `تعذر إتمام الربط للرقم +${fullPhone} (البوت الأساسي غير متصل)`;
+        pairingCodeDisplay.textContent = SUBBOT_PAIR_CODE;
+        codeStatusNote.textContent = result?.message || "البوت الأساسي Reze غير متصل حالياً. شغّل البوت الأساسي واربطه أولاً حتى يتمكن من إرسال طلب الربط للرقم الجديد.";
+        return;
       }
 
-      const previewCode = generatePreviewCode();
-      latestCandidate = { phone: fullPhone, code: previewCode, live: false };
-      codeHeader.textContent = `كود الربط للرقم +${fullPhone}:`;
-      pairingCodeDisplay.textContent = previewCode;
-      codeStatusNote.textContent = "تم تجهيز الكود. اتبع خطوات الربط في واتساب ثم اضغط «تأكيد ربط البوت الفرعي».";
+      latestCandidate = { phone: fullPhone, code: SUBBOT_PAIR_CODE, mainBotReady: false };
+      codeHeader.textContent = `كود الربط المعتمد: ${SUBBOT_PAIR_CODE} — (البوت الأساسي غير مربوط بسيرفر حالياً)`;
+      pairingCodeDisplay.textContent = SUBBOT_PAIR_CODE;
+      codeStatusNote.textContent = "ملاحظة: البوت الأساسي غير متصل بسيرفر خلفي حتى الآن، لذلك لن يتم إرسال ربط فعلي للرقم حتى تشغّل البوت الأساسي وتربطه بالسيرفر.";
     });
 
     renderSubbots();
