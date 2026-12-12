@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>موقعي الأول</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(rgba(9, 11, 22, 0.55), rgba(9, 11, 22, 0.68)),
+                  url("bg.jpg") center / cover no-repeat fixed;
+      color: #f9fafb;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 16px;
+      text-align: center;
+    }
+    .card {
+      background: rgba(17, 24, 39, 0.72);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(167, 139, 250, 0.25);
+      padding: 28px;
+      border-radius: 14px;
+      max-width: 420px;
+      width: 100%;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+    }
+    h1 { color: #c084fc; margin-top: 0; }
+    button {
+      background: #9333ea;
+      color: #ffffff;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>أهلاً بك في موقعي</h1>
+    <p>مملكة الظلال تبدأ هنا.</p>
+    <button onclick="alert('شغال تمام!')">جرّب الزر</button>
+  </div>
+</body>
+</html>
