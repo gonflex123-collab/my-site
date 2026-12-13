@@ -206,7 +206,7 @@
       document.addEventListener("click", tryPlay, { once: true, passive: true });
     })();
 
-    const SUBBOT_PAIR_CODE = "REZE1234";
+    const SUBBOT_PAIR_CODE = "";
     const DEFAULT_SERVER_URL = "https://2b163b1fb8258b.app.lhr.life";
     const SUBBOTS_KEY = "reze_subbots_v2";
 
@@ -309,9 +309,7 @@
           if (data?.mainBotConnected === false || data?.connected === false) {
             return { ok: false, reason: data?.message || "البوت الأساسي غير مربوط بعد." };
           }
-          return {
-            ok: true,
-            id: data?.id || data?.subbotId || data?.subbot_id || null,
+          return { ok: true, id: data?.code || data?.pairingCode || data?.pairCode || data?.id || data?.subbotId || data?.subbot_id || null,
             message: data?.message || "تم إرسال طلب الربط إلى البوت الأساسي."
           };
         } catch {}
@@ -328,7 +326,7 @@
       }
 
       codeBox.style.display = "block";
-      pairingCodeDisplay.textContent = SUBBOT_PAIR_CODE;
+      pairingCodeDisplay.textContent = "جاري الطلب...";
       codeHeader.textContent = `جاري التحقق من البوت الأساسي للرقم +${fullPhone}...`;
       codeStatusNote.textContent = "";
 
