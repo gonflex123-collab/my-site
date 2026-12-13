@@ -286,38 +286,47 @@
     };
 
     async function requestMainBotPair(baseUrl, phone) {
-      const cleanBase = baseUrl.replace(/\/+$/, "");
-      const endpoints = [
-        `${cleanBase}/pair`,
-        `${cleanBase}/api/pair`,
-        `${cleanBase}/subbot/pair`,
-        `${cleanBase}/api/subbot/pair`
-      ];
-      for (const ep of endpoints) {
-        try {
-          const controller = new AbortController();
-          const timer = setTimeout(() => controller.abort(), 5500);
-          const res = await fetch(ep, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ phone, number: phone, code: SUBBOT_PAIR_CODE, bot: "Reze" }),
-            signal: controller.signal
-          });
-          clearTimeout(timer);
-          if (!res.ok) continue;
-          const data = await res.json().catch(() => ({}));
-          if (data?.mainBotConnected === false || data?.connected === false) {
-            return { ok: false, reason: data?.message || "البوت الأساسي غير مربوط بعد." };
-          }
-          return { ok: true, id: data?.code || data?.pairingCode || data?.pairCode || data?.id || data?.subbotId || data?.subbot_id || null,
-            message: data?.message || "تم إرسال طلب الربط إلى البوت الأساسي."
-          };
-        } catch {}
+  const cleanBase = baseUrl.replace(/\/+$/, "");
+  const cleanPhone = String(phone || "").replace(/[^0-9]/g, "");
+  const endpoints = [
+    `${cleanBase}/api/added?number=${encodeURIComponent(cleanPhone)}`,
+    `${cleanBase}/api/pair`,
+    `${cleanBase}/api/subbot/pair`
+  ];
+  for (const ep of endpoints) {
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 20000);
+      const isAdded = ep.includes("/api/added");
+      const res = await fetch(ep, {
+        method: isAdded ? "GET" : "POST",
+        headers: isAdded ? {} : { "Content-Type": "application/json" },
+        body: isAdded ? undefined : JSON.stringify({ phone: cleanPhone, number: cleanPhone, code: SUBBOT_PAIR_CODE, bot: "Reze" }),
+        signal: controller.signal
+      });
+      clearTimeout(timer);
+      const data = await res.json().catch(() => ({}));
+      if (data?.mainBotConnected === false || data?.connected === false) {
+        return { ok: false, reason: data?.error || data?.message || "البوت الأساسي غير متصل بسيرفر نشط حالياً." };
       }
-      return { ok: false, reason: "البوت الأساسي غير متصل بسيرفر نشط حالياً." };
-    }
+      const generatedCode = data?.code || data?.pairingCode || data?.pairCode || data?.id || data?.subbotId || data?.subbot_id || null;
+      if (generatedCode || data?.success === true || data?.ok === true) {
+        return {
+          ok: true,
+          id: generatedCode,
+          code: generatedCode,
+          message: data?.message || ""
+        };
+      }
+      if (data?.error) {
+        return { ok: false, reason: data.error };
+      }
+    } catch {}
+  }
+  return { ok: false, reason: "تعذر الاتصال بالسيرفر، تأكد من تشغيل البوت والـ tunnel." };
+}
 
-    pairForm.addEventListener("submit", async (e) => {
+pairForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       const fullPhone = normalizePhone(countryCodeEl.value, phoneNumberEl.value);
       if (fullPhone.length < 8) {
