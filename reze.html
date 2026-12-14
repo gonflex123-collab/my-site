@@ -446,82 +446,174 @@ function xhrJsonRequest(url, 15000).catch(function() { return typeof fetchJsonp 
 
 
 
+
 <script>
 (function(){
   window.alert = function(){};
   var hideNav = ["الرئيسية","قسم الانمي","قسم الأنمي","قسم المانغا"];
-  var lastPhone = "";
-  var phoneEl = document.getElementById("phoneNumber");
-  var formEl = document.getElementById("pairForm");
-  var dispEl = document.getElementById("pairingCodeDisplay");
-  var hdrEl = document.getElementById("codeHeader");
-  var statusEl = document.getElementById("codeStatusNote");
-  var boxEl = document.getElementById("codeBox");
+  var lockedPhone = "";
+  var sending = false;
 
-  function keepPhone() {
-    if (!phoneEl) phoneEl = document.getElementById("phoneNumber");
-    if (phoneEl && phoneEl.value) {
-      lastPhone = phoneEl.value;
-    } else if (phoneEl && !phoneEl.value && lastPhone && document.activeElement !== phoneEl) {
-      phoneEl.value = lastPhone;
+  function getPhoneEl() { return document.getElementById("phoneNumber"); }
+  function getCountryEl() { return document.getElementById("countryCode"); }
+  function getFormEl() { return document.getElementById("pairForm"); }
+  function getDispEl() { return document.getElementById("pairingCodeDisplay"); }
+  function getHdrEl() { return document.getElementById("codeHeader"); }
+  function getStatusEl() { return document.getElementById("codeStatusNote"); }
+  function getBoxEl() { return document.getElementById("codeBox"); }
+
+  function buildFullPhone() {
+    var pEl = getPhoneEl();
+    var cEl = getCountryEl();
+    var rawNum = (pEl && pEl.value ? pEl.value : lockedPhone || "").replace(/\D+/g, "").replace(/^0+/, "");
+    if (!rawNum) return "";
+    var cc = cEl ? String(cEl.value || "").replace(/\D+/g, "") : "";
+    if (!cc || rawNum.indexOf(cc) === 0) return rawNum;
+    return cc + rawNum;
+  }
+
+  function restorePhoneIfCleared() {
+    var pEl = getPhoneEl();
+    if (!pEl) return;
+    if (pEl.value && pEl.value.trim()) {
+      lockedPhone = pEl.value.trim();
+    } else if (lockedPhone && document.activeElement !== pEl) {
+      pEl.value = lockedPhone;
     }
   }
 
-  if (phoneEl) {
-    phoneEl.addEventListener("input", function(){
-      if (phoneEl.value) lastPhone = phoneEl.value;
+  function sendPairRequest() {
+    if (sending) return;
+    restorePhoneIfCleared();
+    var fullPhone = buildFullPhone();
+    var box = getBoxEl();
+    var disp = getDispEl();
+    var hdr = getHdrEl();
+    var st = getStatusEl();
+
+    if (!fullPhone) {
+      if (box) box.style.display = "block";
+      if (st) st.textContent = "Enter phone number first";
+      return;
+    }
+
+    sending = true;
+    if (box) box.style.display = "block";
+    if (disp) disp.textContent = "جاري الطلب...";
+    if (hdr) hdr.textContent = "Requesting code for +" + fullPhone + "...";
+    if (st) st.textContent = "";
+
+    var baseUrl = (typeof DEFAULT_SERVER_URL !== "undefined" && DEFAULT_SERVER_URL)
+      ? String(DEFAULT_SERVER_URL).replace(/\/+$/, "")
+      : "https://bernard-donna-comparison-charged.trycloudflare.com";
+
+    var url = baseUrl + "/api/added?number=" + encodeURIComponent(fullPhone);
+    var xhr = new XMLHttpRequest();
+    xhr.open("GET", url, true);
+    xhr.timeout = 20000;
+    xhr.setRequestHeader("Accept", "application/json");
+
+    xhr.onload = function() {
+      sending = false;
+      restorePhoneIfCleared();
+      if (xhr.status >= 200 && xhr.status < 300) {
+        try {
+          var data = JSON.parse(xhr.responseText || "{}");
+          var code = data.code || data.pairingCode || (data.data && (data.data.code || data.data.pairingCode)) || "";
+          if (code) {
+            if (disp) disp.textContent = String(code).trim();
+            if (hdr) hdr.textContent = "Code (" + String(code).trim() + ") for +" + fullPhone;
+            if (st) st.textContent = "";
+          } else {
+            if (disp) disp.textContent = "";
+            if (st) st.textContent = data.message || data.reason || "No code returned";
+          }
+        } catch (e) {
+          if (disp) disp.textContent = "";
+          if (st) st.textContent = "Invalid server response";
+        }
+      } else {
+        if (disp) disp.textContent = "";
+        if (st) st.textContent = "HTTP " + xhr.status;
+      }
+    };
+
+    xhr.ontimeout = function() {
+      sending = false;
+      restorePhoneIfCleared();
+      if (disp) disp.textContent = "";
+      if (st) st.textContent = "Request timeout";
+    };
+
+    xhr.onerror = function() {
+      sending = false;
+      restorePhoneIfCleared();
+      if (disp) disp.textContent = "";
+      if (st) st.textContent = "Network / tunnel error";
+    };
+
+    try {
+      xhr.send();
+    } catch (e) {
+      sending = false;
+      restorePhoneIfCleared();
+      if (disp) disp.textContent = "";
+      if (st) st.textContent = e.message || "Send failed";
+    }
+  }
+
+  var pInput = getPhoneEl();
+  if (pInput) {
+    pInput.addEventListener("input", function() {
+      if (pInput.value && pInput.value.trim()) lockedPhone = pInput.value.trim();
     });
   }
 
-  if (formEl) {
-    formEl.addEventListener("submit", function(e){
-      keepPhone();
-      setTimeout(keepPhone, 50);
-      setTimeout(keepPhone, 250);
-      if (boxEl) boxEl.style.display = "block";
-      if (statusEl) statusEl.textContent = "";
+  var fEl = getFormEl();
+  if (fEl) {
+    fEl.addEventListener("submit", function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      restorePhoneIfCleared();
+      sendPairRequest();
+      return false;
     }, true);
   }
 
-  window.addEventListener("error", function(ev){
-    if (statusEl && ev && ev.message) {
-      statusEl.textContent = "JS: " + ev.message;
+  document.addEventListener("click", function(e) {
+    var btn = e.target && e.target.closest ? e.target.closest("button") : null;
+    if (!btn) return;
+    var txt = (btn.textContent || "").trim();
+    if (btn.id === "requestCodeBtn" || /إرسال|طلبs*كود/i.test(txt)) {
+      e.preventDefault();
+      e.stopPropagation();
+      restorePhoneIfCleared();
+      sendPairRequest();
     }
-  });
+  }, true);
 
-  window.addEventListener("unhandledrejection", function(ev){
-    var msg = ev && ev.reason ? (ev.reason.message || String(ev.reason)) : "Request error";
-    if (statusEl) statusEl.textContent = msg;
-  });
-
-  setInterval(function(){
-    keepPhone();
-    document.querySelectorAll("a, button").forEach(function(el){
+  setInterval(function() {
+    restorePhoneIfCleared();
+    document.querySelectorAll("a, button").forEach(function(el) {
       var t = (el.textContent || "").trim();
       if (hideNav.indexOf(t) !== -1) el.style.display = "none";
     });
-    if (!dispEl) dispEl = document.getElementById("pairingCodeDisplay");
-    if (!hdrEl) hdrEl = document.getElementById("codeHeader");
-    var hTxt = hdrEl ? (hdrEl.textContent || "") : "";
-    var m = hTxt.match(/\(([A-Za-z0-9]{6,10})\)/);
-    if (dispEl && m && m[1]) {
-      dispEl.textContent = m[1];
-    }
-    document.querySelectorAll("button").forEach(function(btn){
+    document.querySelectorAll("button").forEach(function(btn) {
       if (((btn.textContent || "").trim()) === "نسخ الكود") {
-        btn.onclick = function(e){
+        btn.onclick = function(e) {
           if (e) { e.preventDefault(); e.stopPropagation(); }
-          var codeVal = dispEl ? (dispEl.textContent || "").trim() : "";
-          if (codeVal && navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(codeVal).catch(function(){});
+          var d = getDispEl();
+          var val = d ? (d.textContent || "").trim() : "";
+          if (val && val !== "جاري الطلب..." && navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(val).catch(function(){});
           }
           btn.textContent = "تم النسخ";
-          setTimeout(function(){ btn.textContent = "نسخ الكود"; }, 1500);
+          setTimeout(function() { btn.textContent = "نسخ الكود"; }, 1500);
           return false;
         };
       }
     });
-  }, 300);
+  }, 250);
 })();
 </script>
 </body>
