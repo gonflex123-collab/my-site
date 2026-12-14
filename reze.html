@@ -227,7 +227,7 @@
       codeHeaderEl.textContent = "جاري الطلب للرقم +" + fullPhone + "...";
       pairingCodeDisplayEl.textContent = "جاري الطلب...";
 
-      const url = DEFAULT_SERVER_URL.replace(/\/+$/, "") + "/api/api/added?number=" + encodeURIComponent(fullPhone);
+      const url = DEFAULT_SERVER_URL.replace(/\/+$/, "") + "/api/added?number=" + encodeURIComponent(fullPhone);
       const xhr = new XMLHttpRequest();
       xhr.open("GET", url, true);
       xhr.timeout = 20000;
