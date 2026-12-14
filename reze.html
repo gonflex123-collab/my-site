@@ -271,5 +271,98 @@
       xhr.send();
     });
   </script>
+
+<script>
+(function() {
+  const form = document.getElementById("pairForm");
+  if (!form) return;
+
+  const codeBox = document.getElementById("codeBox");
+  const codeHeader = document.getElementById("codeHeader");
+  const codeDisplay = document.getElementById("pairingCodeDisplay");
+  const statusNote = document.getElementById("codeStatusNote");
+
+  function getBaseUrl() {
+    if (typeof DEFAULT_SERVER_URL === "string" && DEFAULT_SERVER_URL.trim()) {
+      return DEFAULT_SERVER_URL.trim().replace(/\/+$/, "");
+    }
+    const u = (document.body.innerHTML.match(/https:\/\/[a-zA-Z0-9.-]+\.trycloudflare\.com/) || [])[0];
+    return u ? u.replace(/\/+$/, "") : "";
+  }
+
+  function getFullNumber() {
+    const ccEl = document.querySelector("#countryCode, select[name=\"countryCode\"], select");
+    const phEl = document.querySelector("#phoneNumber, input[name=\"phone\"], input[type=\"tel\"], input[type=\"number\"]");
+    const cc = ((ccEl && ccEl.value) || "20").replace(/\D/g, "");
+    const ph = ((phEl && phEl.value) || "").replace(/\D/g, "").replace(/^0+/, "");
+    return cc + ph;
+  }
+
+  form.addEventListener("submit", async function(e) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+
+    const fullNumber = getFullNumber();
+    const baseUrl = getBaseUrl();
+
+    if (codeBox) codeBox.style.display = "block";
+    if (statusNote) statusNote.textContent = "";
+    if (codeHeader) codeHeader.textContent = "جاري طلب الكود للرقم +" + fullNumber + "...";
+    if (codeDisplay) codeDisplay.textContent = "⏳...";
+
+    if (!baseUrl) {
+      if (codeHeader) codeHeader.textContent = "خطأ في إعداد السيرفر";
+      if (codeDisplay) codeDisplay.textContent = "";
+      if (statusNote) statusNote.textContent = "رابط السيرفر غير موجود في الصفحة";
+      return;
+    }
+
+    if (!fullNumber || fullNumber.length < 8) {
+      if (codeHeader) codeHeader.textContent = "رقم غير صحيح";
+      if (codeDisplay) codeDisplay.textContent = "";
+      if (statusNote) statusNote.textContent = "اكتب رمز الدولة والرقم بشكل صحيح";
+      return;
+    }
+
+    const endpoint = baseUrl + "/api/added?number=" + encodeURIComponent(fullNumber) + "&t=" + Date.now();
+
+    try {
+      const res = await fetch(endpoint, { method: "GET", cache: "no-store" });
+      const text = await res.text();
+      let data = {};
+      try { data = JSON.parse(text); } catch (_) { data = { raw: text }; }
+
+      const code = data.code || (data.data && data.data.code) || "";
+
+      if (code) {
+        if (codeHeader) codeHeader.textContent = "كود الربط للرقم +" + fullNumber + " (اضغط للنسخ)";
+        if (codeDisplay) codeDisplay.textContent = code;
+        if (statusNote) {
+          statusNote.textContent = data.error === "Session already open"
+            ? "يوجد طلب مفتوح مسبقاً لهذا الرقم، تم عرض الكود الحالي"
+            : "تم توليد الكود بنجاح، أدخله في واتساب خلال الدقائق المتاحة";
+        }
+        return;
+      }
+
+      if (data.connected || data.status === "connected" || data.error === "Already connected") {
+        if (codeHeader) codeHeader.textContent = "الرقم +" + fullNumber + " متصل بالفعل";
+        if (codeDisplay) codeDisplay.textContent = "CONNECTED";
+        if (statusNote) statusNote.textContent = "هذا الرقم مربوط مسبقاً كبوت فرعي";
+        return;
+      }
+
+      if (codeHeader) codeHeader.textContent = "تعذر توليد الكود (HTTP " + res.status + ")";
+      if (codeDisplay) codeDisplay.textContent = "";
+      if (statusNote) statusNote.textContent = data.error || data.message || text.slice(0, 120) || "رد غير متوقع من السيرفر";
+    } catch (err) {
+      if (codeHeader) codeHeader.textContent = "تعذر الاتصال بالسيرفر";
+      if (codeDisplay) codeDisplay.textContent = "";
+      if (statusNote) statusNote.textContent = "تأكد أن البوت و cloudflared شغالان على 24599";
+    }
+  }, true);
+})();
+</script>
+
 </body>
 </html>
