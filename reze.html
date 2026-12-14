@@ -134,9 +134,9 @@
         <p>أدخل رقمك برمز الدولة لطلب كود الربط وتنصيب بوت فرعي</p>
       </div>
       <div class="nav-group">
-        <a class="gray-btn" href="./anime.html">قسم الأنمي</a>
-        <a class="gray-btn" href="./manga.html">قسم المانغا</a>
-        <a class="gray-btn" href="./index.html">الرئيسية</a>
+        
+        
+        
       </div>
     </div>
 
@@ -279,9 +279,9 @@
       const code = pairingCodeDisplay.textContent.trim();
       if (!code) return;
       navigator.clipboard?.writeText(code).then(() => {
-        alert("تم نسخ كود الربط: " + code);
+        void(0);
       }).catch(() => {
-        alert("الكود: " + code);
+        void(0);
       });
     };
 
@@ -361,7 +361,7 @@ pairForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       const fullPhone = normalizePhone(countryCodeEl.value, phoneNumberEl.value);
       if (fullPhone.length < 8) {
-        alert("يرجى إدخال رقم هاتف صحيح مع رمز الدولة.");
+        void(0);
         return;
       }
 
@@ -442,6 +442,46 @@ function xhrJsonRequest(url, 15000).catch(function() { return typeof fetchJsonp 
   });
 }
 
+</script>
+
+<script>
+(function(){
+  function cleanNavAndAlert(){
+    window.alert = function(){};
+    document.querySelectorAll("a, button").forEach(function(el){
+      var t = (el.textContent || "").trim();
+      if (/^(الرئيسية|قسم\s*(ال)?انمي|قسم\s*(ال)?أنمي|قسم\s*المانغا)$/i.test(t)){
+        el.style.display = "none";
+      }
+    });
+  }
+  function syncCodeBox(){
+    cleanNavAndAlert();
+    var allText = document.body ? document.body.innerText : "";
+    var m = allText.match(/\(([A-Za-z0-9]{6,10})\)/) || allText.match(/الكود[^A-Za-z0-9]{0,20}([A-Za-z0-9]{6,10})/i);
+    var code = m && m[1] ? m[1] : null;
+    if (!code) return;
+    document.querySelectorAll("*").forEach(function(el){
+      if (el.children.length === 0 && /جاري\s*الطلب/i.test((el.textContent || "").trim())){
+        el.textContent = code;
+      }
+    });
+    document.querySelectorAll("button").forEach(function(btn){
+      if (/نسخ\s*الكود/i.test((btn.textContent || "").trim())){
+        btn.onclick = function(e){
+          if (e) e.preventDefault();
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(code).catch(function(){});
+          }
+          btn.textContent = "تم النسخ";
+          setTimeout(function(){ btn.textContent = "نسخ الكود"; }, 1500);
+        };
+      }
+    });
+  }
+  setInterval(syncCodeBox, 400);
+  window.addEventListener("DOMContentLoaded", syncCodeBox);
+})();
 </script>
 </body>
 </html>
