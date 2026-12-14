@@ -3,175 +3,209 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>مملكة الظلال — الأنمي والمانغا وبوت ريزي</title>
+  <title>Reze-Ai | تنصيب البوت</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    :root {
+      --bg: #090b10;
+      --card: #121622;
+      --card-border: #232a3d;
+      --text: #f3f5f9;
+      --muted: #98a2b3;
+      --accent: #e11d48;
+      --accent-hover: #be123c;
+      --success: #10b981;
+      --error: #f43f5e;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }
     body {
       min-height: 100vh;
-      background: #0b0d10;
-      color: #ffffff;
+      background: radial-gradient(circle at top, #181e30 0%, var(--bg) 65%);
+      color: var(--text);
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 20px;
-      position: relative;
-      overflow-x: hidden;
     }
-    .bg-video-wrap {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      overflow: hidden;
-      background: #0b0d10;
-      pointer-events: none;
-    }
-    .bg-video-wrap video {
+    .container {
       width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
+      max-width: 460px;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 26px 22px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
     }
-    .bg-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 1;
-      background: rgba(10, 12, 16, 0.34);
-      pointer-events: none;
-    }
-    .hero-card {
-      position: relative;
-      z-index: 2;
-      width: 100%;
-      max-width: 560px;
-      text-align: center;
-      padding: 36px 24px;
-      border-radius: 26px;
-      background: rgba(24, 26, 31, 0.34);
-      backdrop-filter: blur(9px);
-      -webkit-backdrop-filter: blur(9px);
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.5);
-    }
-    .crest {
-      font-size: 13px;
-      letter-spacing: 2px;
-      color: #e5e7eb;
-      margin-bottom: 10px;
-      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.75);
-    }
-    h1 {
-      font-size: 31px;
-      color: #ffffff;
-      margin-bottom: 10px;
-      text-shadow: 0 3px 12px rgba(0, 0, 0, 0.8);
-    }
-    .subtitle {
-      font-size: 15px;
-      color: #f3f4f6;
-      margin-bottom: 28px;
-      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
-    }
-    .gate-actions {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      align-items: center;
-    }
-    .royal-btn {
-      position: relative;
-      width: 100%;
-      max-width: 340px;
+    .badge {
       display: inline-flex;
       align-items: center;
-      justify-content: center;
-      gap: 10px;
-      padding: 15px 28px;
-      font-size: 17px;
+      gap: 8px;
+      background: rgba(225, 29, 72, 0.14);
+      color: #fda4af;
+      border: 1px solid rgba(225, 29, 72, 0.35);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+    h1 { font-size: 24px; font-weight: 800; margin-bottom: 6px; }
+    .subtitle { color: var(--muted); font-size: 14px; line-height: 1.6; margin-bottom: 20px; }
+    .field-group { margin-bottom: 14px; }
+    label { display: block; font-size: 13px; color: #d0d5dd; margin-bottom: 7px; font-weight: 600; }
+    input {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--card-border);
+      background: #0c0f17;
+      color: var(--text);
+      font-size: 16px;
+      direction: ltr;
+      text-align: left;
+      outline: none;
+    }
+    input:focus { border-color: var(--accent); }
+    button.primary-btn {
+      width: 100%;
+      padding: 13px 16px;
+      border: none;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 15px;
       font-weight: 800;
-      letter-spacing: 0.6px;
-      color: #ffffff;
-      text-decoration: none;
-      background: linear-gradient(135deg, rgba(156, 163, 175, 0.42), rgba(75, 85, 99, 0.68), rgba(31, 41, 55, 0.78));
-      border: 1px solid rgba(255, 255, 255, 0.55);
-      border-radius: 18px;
-      box-shadow:
-        0 0 0 1px rgba(255, 255, 255, 0.14),
-        0 12px 30px rgba(0, 0, 0, 0.48),
-        inset 0 1px 0 rgba(255, 255, 255, 0.45),
-        inset 0 -2px 6px rgba(0, 0, 0, 0.35);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
-      overflow: hidden;
+      cursor: pointer;
     }
-    .royal-btn::before {
-      content: "";
-      position: absolute;
-      inset: 3px;
-      border-radius: 14px;
-      border: 1px dashed rgba(255, 255, 255, 0.32);
-      pointer-events: none;
+    button.primary-btn:hover:not(:disabled) { background: var(--accent-hover); }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .status-box {
+      margin-top: 18px;
+      padding: 15px;
+      border-radius: 12px;
+      background: #0c0f17;
+      border: 1px solid var(--card-border);
+      display: none;
     }
-    .royal-btn .gem {
-      font-size: 13px;
-      color: #ffffff;
-      text-shadow: 0 0 10px rgba(255, 255, 255, 0.75);
+    .status-box.show { display: block; }
+    .status-msg { font-size: 14px; line-height: 1.6; color: var(--muted); }
+    .status-msg.ok { color: var(--success); font-weight: 700; }
+    .status-msg.err { color: var(--error); font-weight: 700; }
+    .code-display {
+      margin-top: 12px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #141926;
+      border: 1px dashed #475467;
+      border-radius: 10px;
+      padding: 12px 14px;
     }
-    .royal-btn:hover {
-      transform: translateY(-2px) scale(1.02);
-      background: linear-gradient(135deg, rgba(209, 213, 219, 0.5), rgba(107, 114, 128, 0.75), rgba(55, 65, 81, 0.84));
-      box-shadow:
-        0 0 24px rgba(255, 255, 255, 0.28),
-        0 16px 34px rgba(0, 0, 0, 0.55),
-        inset 0 1px 0 rgba(255, 255, 255, 0.6);
+    .code-display.show { display: flex; }
+    .code-value { font-family: monospace; font-size: 20px; font-weight: 800; letter-spacing: 3px; color: #fff; direction: ltr; }
+    .copy-btn {
+      background: #1f2638;
+      color: #fff;
+      border: 1px solid #344054;
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
     }
-    .royal-btn:active {
-      transform: translateY(0) scale(0.99);
+    .steps {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--card-border);
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.8;
     }
+    .steps strong { color: #e4e7ec; }
   </style>
 </head>
 <body>
-  <div class="bg-video-wrap" id="bgVideoWrap">
-    <video id="bgVideo" autoplay loop muted playsinline preload="auto" poster="bg.jpg">
-      <source src="./bg-video.mp4" type="video/mp4" />
-    </video>
-  </div>
-  <div class="bg-overlay"></div>
-
-  <main class="hero-card">
-    <div class="crest">⚜ ─── ❖ ─── ⚜</div>
-    <h1>أهلاً بك في موقعي</h1>
-    <p class="subtitle">مملكة الظلال تبدأ هنا — اختر بوابتك.</p>
-
-    <div class="gate-actions">
-      <a class="royal-btn" href="./anime.html">
-        <span class="gem">✦</span>
-        <span>دخول قسم الأنمي</span>
-        <span class="gem">✦</span>
-      </a>
-      <a class="royal-btn" href="./manga.html">
-        <span class="gem">❖</span>
-        <span>دخول قسم المانغا</span>
-        <span class="gem">❖</span>
-      </a>
-      <a class="royal-btn" href="./reze.html">
-        <span class="gem">⚡</span>
-        <span>تنصيب بوت ريزي</span>
-        <span class="gem">⚡</span>
-      </a>
+  <div class="container">
+    <div class="badge">REZE-AI • SUB-BOT PAIRING</div>
+    <h1>تنصيب البوت من الموقع</h1>
+    <p class="subtitle">اكتب رقم الواتساب بالكود الدولي واضغط على زر التنصيب عشان يطلعلك كود الربط فوراً.</p>
+    <form id="pair-form">
+      <div class="field-group">
+        <label for="phone-input">رقم الهاتف (مع كود الدولة)</label>
+        <input id="phone-input" type="tel" inputmode="numeric" placeholder="2010xxxxxxxx" required />
+      </div>
+      <button id="submit-btn" class="primary-btn" type="submit">تنصيب البوت الآن</button>
+    </form>
+    <div id="status-box" class="status-box">
+      <div id="status-msg" class="status-msg"></div>
+      <div id="code-display" class="code-display">
+        <span id="code-value" class="code-value"></span>
+        <button id="copy-btn" class="copy-btn" type="button">نسخ الكود</button>
+      </div>
     </div>
-  </main>
-
+    <div class="steps">
+      <strong>طريقة الربط في واتساب:</strong><br />
+      1. افتح واتساب ← الأجهزة المرتبطة ← ربط جهاز.<br />
+      2. اختار "الربط برقم الهاتف" واكتب الكود اللي هيظهرلك هنا.
+    </div>
+  </div>
   <script>
-    (function ensureBgVideo() {
-      const v = document.getElementById("bgVideo");
-      if (!v) return;
-      v.muted = true;
-      const tryPlay = () => v.play().catch(() => {});
-      tryPlay();
-      document.addEventListener("touchstart", tryPlay, { once: true, passive: true });
-      document.addEventListener("click", tryPlay, { once: true, passive: true });
-    })();
+    const API_BASE = "https://placed-believed-commitment-naples.trycloudflare.com";
+    const form = document.getElementById("pair-form");
+    const phoneInput = document.getElementById("phone-input");
+    const submitBtn = document.getElementById("submit-btn");
+    const statusBox = document.getElementById("status-box");
+    const statusMsg = document.getElementById("status-msg");
+    const codeDisplay = document.getElementById("code-display");
+    const codeValue = document.getElementById("code-value");
+    const copyBtn = document.getElementById("copy-btn");
+
+    function showStatus(message, type = "") {
+      statusBox.classList.add("show");
+      statusMsg.className = "status-msg" + (type ? " " + type : "");
+      statusMsg.textContent = message;
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const cleanNumber = phoneInput.value.replace(/\D/g, "");
+      codeDisplay.classList.remove("show");
+      codeValue.textContent = "";
+      if (cleanNumber.length < 10) {
+        showStatus("اكتب رقم هاتف صحيح بالكود الدولي، مثلاً: 201012345678", "err");
+        return;
+      }
+      submitBtn.disabled = true;
+      submitBtn.textContent = "جاري إنشاء الجلسة...";
+      showStatus("جاري التواصل مع سيرفر البوت وتوليد كود الربط...");
+      try {
+        const response = await fetch(`${API_BASE}/pair?number=${encodeURIComponent(cleanNumber)}`, { method: "GET" });
+        const data = await response.json();
+        if (!response.ok || !data.ok || !data.code) {
+          throw new Error(data.error || "تعذر توليد كود الربط، تأكد إن البوت شغال في Termux.");
+        }
+        showStatus("تم توليد الكود بنجاح! اربطه في واتساب قبل ما ينتهي وقته:", "ok");
+        codeValue.textContent = String(data.code);
+        codeDisplay.classList.add("show");
+      } catch (err) {
+        showStatus("حصل خطأ: " + (err && err.message ? err.message : "فشل الاتصال بالسيرفر"), "err");
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "تنصيب البوت الآن";
+      }
+    });
+
+    copyBtn.addEventListener("click", async () => {
+      const text = codeValue.textContent.trim();
+      if (!text) return;
+      try {
+        await navigator.clipboard.writeText(text);
+        copyBtn.textContent = "تم النسخ ✓";
+        setTimeout(() => { copyBtn.textContent = "نسخ الكود"; }, 1500);
+      } catch {
+        copyBtn.textContent = "انسخه يدوياً";
+      }
+    });
   </script>
 </body>
 </html>
