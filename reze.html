@@ -445,50 +445,73 @@ function xhrJsonRequest(url, 15000).catch(function() { return typeof fetchJsonp 
 </script>
 
 
+
 <script>
 (function(){
   window.alert = function(){};
-  var badBox = document.getElementById("rezeCodeBox");
-  if (badBox && badBox.parentNode) badBox.parentNode.removeChild(badBox);
-  var hiddenNav = ["الرئيسية","قسم الانمي","قسم الأنمي","قسم المانغا"];
-  var savedPhone = "";
-  var phoneInp = document.getElementById("phoneNumber");
-  if (phoneInp) {
-    phoneInp.addEventListener("input", function(){ savedPhone = phoneInp.value; });
-  }
+  var hideNav = ["الرئيسية","قسم الانمي","قسم الأنمي","قسم المانغا"];
+  var lastPhone = "";
+  var phoneEl = document.getElementById("phoneNumber");
   var formEl = document.getElementById("pairForm");
+  var dispEl = document.getElementById("pairingCodeDisplay");
+  var hdrEl = document.getElementById("codeHeader");
+  var statusEl = document.getElementById("codeStatusNote");
+  var boxEl = document.getElementById("codeBox");
+
+  function keepPhone() {
+    if (!phoneEl) phoneEl = document.getElementById("phoneNumber");
+    if (phoneEl && phoneEl.value) {
+      lastPhone = phoneEl.value;
+    } else if (phoneEl && !phoneEl.value && lastPhone && document.activeElement !== phoneEl) {
+      phoneEl.value = lastPhone;
+    }
+  }
+
+  if (phoneEl) {
+    phoneEl.addEventListener("input", function(){
+      if (phoneEl.value) lastPhone = phoneEl.value;
+    });
+  }
+
   if (formEl) {
-    formEl.addEventListener("submit", function(){
-      if (phoneInp && phoneInp.value) savedPhone = phoneInp.value;
-      setTimeout(function(){
-        if (phoneInp && !phoneInp.value && savedPhone) phoneInp.value = savedPhone;
-      }, 80);
+    formEl.addEventListener("submit", function(e){
+      keepPhone();
+      setTimeout(keepPhone, 50);
+      setTimeout(keepPhone, 250);
+      if (boxEl) boxEl.style.display = "block";
+      if (statusEl) statusEl.textContent = "";
     }, true);
   }
-  setInterval(function(){
-    if (phoneInp && !phoneInp.value && savedPhone && document.activeElement !== phoneInp) {
-      phoneInp.value = savedPhone;
+
+  window.addEventListener("error", function(ev){
+    if (statusEl && ev && ev.message) {
+      statusEl.textContent = "JS: " + ev.message;
     }
+  });
+
+  window.addEventListener("unhandledrejection", function(ev){
+    var msg = ev && ev.reason ? (ev.reason.message || String(ev.reason)) : "Request error";
+    if (statusEl) statusEl.textContent = msg;
+  });
+
+  setInterval(function(){
+    keepPhone();
     document.querySelectorAll("a, button").forEach(function(el){
       var t = (el.textContent || "").trim();
-      if (hiddenNav.indexOf(t) !== -1) el.style.display = "none";
+      if (hideNav.indexOf(t) !== -1) el.style.display = "none";
     });
-    var disp = document.getElementById("pairingCodeDisplay");
-    var hdr = document.getElementById("codeHeader");
-    var hTxt = hdr ? (hdr.textContent || "") : "";
+    if (!dispEl) dispEl = document.getElementById("pairingCodeDisplay");
+    if (!hdrEl) hdrEl = document.getElementById("codeHeader");
+    var hTxt = hdrEl ? (hdrEl.textContent || "") : "";
     var m = hTxt.match(/\(([A-Za-z0-9]{6,10})\)/);
-    if (disp && m && m[1]) {
-      disp.textContent = m[1];
-    } else if (disp && new RegExp("^" + waitWord, "i").test((disp.textContent || "").trim())) {
-      var bTxt = document.body ? (document.body.innerText || "") : "";
-      var m2 = bTxt.match(/\(([A-Za-z0-9]{6,10})\)/);
-      if (m2 && m2[1]) disp.textContent = m2[1];
+    if (dispEl && m && m[1]) {
+      dispEl.textContent = m[1];
     }
     document.querySelectorAll("button").forEach(function(btn){
       if (((btn.textContent || "").trim()) === "نسخ الكود") {
         btn.onclick = function(e){
           if (e) { e.preventDefault(); e.stopPropagation(); }
-          var codeVal = disp ? (disp.textContent || "").trim() : "";
+          var codeVal = dispEl ? (dispEl.textContent || "").trim() : "";
           if (codeVal && navigator.clipboard && navigator.clipboard.writeText) {
             navigator.clipboard.writeText(codeVal).catch(function(){});
           }
