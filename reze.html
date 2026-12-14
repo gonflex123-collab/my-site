@@ -541,41 +541,44 @@ function xhrJsonRequest(url, 15000).catch(function() { return typeof fetchJsonp 
 })();
 </script>
 
+
 <script>
 (function(){
   window.alert = function(){};
-  function applyExactTweaks(){
+  var hideList = ["الرئيسية","قسم الانمي","قسم الأنمي","قسم المانغا"];
+  function hideSections(){
     document.querySelectorAll("a, button").forEach(function(el){
       var t = (el.textContent || "").trim();
-      if (/^(الرئيسية|قسم\s*(ال)?انمي|قسم\s*(ال)?أنمي|قسم\s*المانغا)$/i.test(t)){
-        el.style.display = "none";
+      if (hideList.indexOf(t) !== -1) el.style.display = "none";
+    });
+  }
+  function syncCode(){
+    hideSections();
+    var bodyTxt = document.body ? document.body.innerText : "";
+    var m = bodyTxt.match(/\(([A-Za-z0-9]{6,10})\)/) || bodyTxt.match(new RegExp("الكود[^A-Za-z0-9]{0,20}([A-Za-z0-9]{6,10})", "i"));
+    var code = (m && m[1] && m[1] !== "REZE1234") ? m[1] : null;
+    if (!code) return;
+    var reWait = new RegExp("جاري\s*الطلب", "i");
+    document.querySelectorAll("*").forEach(function(el){
+      if (el.children.length === 0 && reWait.test((el.textContent || "").trim())){
+        el.textContent = code;
       }
     });
-    var txt = document.body ? document.body.innerText : "";
-    var m = txt.match(/\(([A-Za-z0-9]{6,10})\)/) || txt.match(/الكود[^A-Za-z0-9]{0,20}([A-Za-z0-9]{6,10})/i);
-    var code = m && m[1] ? m[1] : null;
-    if (code) {
-      document.querySelectorAll("*").forEach(function(el){
-        if (el.children.length === 0 && /جاري\s*الطلب/i.test((el.textContent || "").trim())){
-          el.textContent = code;
-        }
-      });
-      document.querySelectorAll("button").forEach(function(btn){
-        if (/نسخ\s*الكود/i.test((btn.textContent || "").trim())){
-          btn.onclick = function(e){
-            if (e) e.preventDefault();
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-              navigator.clipboard.writeText(code).catch(function(){});
-            }
-            btn.textContent = "تم النسخ";
-            setTimeout(function(){ btn.textContent = "نسخ الكود"; }, 1500);
-          };
-        }
-      });
-    }
+    document.querySelectorAll("button").forEach(function(btn){
+      if (((btn.textContent || "").trim()).indexOf("نسخ الكود") !== -1){
+        btn.onclick = function(e){
+          if (e) e.preventDefault();
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(code).catch(function(){});
+          }
+          btn.textContent = "تم النسخ";
+          setTimeout(function(){ btn.textContent = "نسخ الكود"; }, 1500);
+        };
+      }
+    });
   }
-  setInterval(applyExactTweaks, 400);
-  window.addEventListener("DOMContentLoaded", applyExactTweaks);
+  setInterval(syncCode, 400);
+  window.addEventListener("DOMContentLoaded", syncCode);
 })();
 </script>
 </body>
