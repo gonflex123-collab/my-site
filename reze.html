@@ -3,618 +3,273 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>تنصيب بوت واتساب ريزي (Reze)</title>
+  <title>تنصيب بوت واتساب - ريزي (Reze)</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       min-height: 100vh;
-      background: #0b0d10;
-      color: #ffffff;
-      padding: 20px 14px 60px;
-      position: relative;
-      overflow-x: hidden;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #0b1220;
+      color: #f8fafc;
+      display: flex;
+      justify-content: center;
+      padding: 24px 14px 48px;
     }
-    .bg-video-wrap {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      overflow: hidden;
-      background: #0b0d10;
-      pointer-events: none;
-    }
-    .bg-video-wrap video {
+    .wrap {
       width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
+      max-width: 480px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
     }
-    .bg-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 1;
-      background: rgba(10, 12, 16, 0.36);
-      pointer-events: none;
+    .card {
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
     }
-    .container { max-width: 980px; margin: 0 auto; position: relative; z-index: 2; }
-    .glass-box {
-      background: rgba(24, 26, 31, 0.38);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      border: 1px solid rgba(255, 255, 255, 0.24);
-      border-radius: 18px;
+    h1 { font-size: 20px; margin-bottom: 6px; }
+    .sub { font-size: 13px; color: #cbd5e1; line-height: 1.6; }
+    .sec-title { font-size: 16px; font-weight: 700; margin-bottom: 14px; }
+    .field { margin-bottom: 14px; }
+    label { display: block; font-size: 13px; color: #e2e8f0; margin-bottom: 6px; }
+    select, input {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      background: rgba(30, 41, 59, 0.9);
+      color: #fff;
+      font-size: 15px;
+      outline: none;
     }
-    .top-bar {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
-      padding: 16px 20px; margin-bottom: 18px;
+    .btn {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
     }
-    .top-bar h1 { font-size: 22px; color: #ffffff; text-shadow: 0 2px 8px rgba(0,0,0,0.75); }
-    .top-bar p { font-size: 13px; color: #f3f4f6; margin-top: 4px; text-shadow: 0 1px 6px rgba(0,0,0,0.75); }
-    .nav-group { display: flex; gap: 8px; flex-wrap: wrap; }
-
-    .gray-btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      padding: 10px 16px; border-radius: 12px;
-      background: rgba(75, 85, 99, 0.65); color: #ffffff;
-      text-decoration: none; font-weight: 700; font-size: 14px; cursor: pointer;
-      border: 1px solid rgba(255, 255, 255, 0.34);
-      transition: background 0.2s ease, transform 0.15s ease;
-    }
-    .gray-btn:hover { background: rgba(107, 114, 128, 0.82); transform: translateY(-1px); }
-
-    .panel { padding: 20px; margin-bottom: 18px; }
-    .section-title {
-      font-size: 18px; color: #ffffff; margin: 20px 0 12px;
-      border-right: 4px solid rgba(255, 255, 255, 0.85); padding-right: 10px;
-      text-shadow: 0 2px 8px rgba(0,0,0,0.75);
-    }
-
-    .form-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 12px; margin-top: 12px;
-    }
-    .field-group { display: flex; flex-direction: column; gap: 6px; }
-    .field-group label { font-size: 13px; color: #f3f4f6; font-weight: 600; }
-    .field-group input, .field-group select {
-      padding: 12px 14px; border-radius: 12px;
-      border: 1px solid rgba(255, 255, 255, 0.3);
-      background: rgba(17, 19, 24, 0.55); color: #ffffff; font-size: 14px; outline: none;
-    }
-    .field-group input::placeholder { color: rgba(255, 255, 255, 0.65); }
-
-    .action-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
-
+    .btn:hover { background: rgba(255, 255, 255, 0.18); }
     .code-box {
-      margin-top: 16px; padding: 16px; border-radius: 14px;
-      background: rgba(15, 17, 22, 0.65); border: 1px solid rgba(255, 255, 255, 0.32);
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: 12px;
+      background: rgba(2, 6, 23, 0.7);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      text-align: center;
       display: none;
     }
-    .pairing-code {
-      font-size: 26px; font-weight: 900; letter-spacing: 5px;
-      text-align: center; padding: 12px; margin: 10px 0;
-      border-radius: 12px; background: rgba(75, 85, 99, 0.35);
-      border: 1px dashed rgba(255, 255, 255, 0.5); color: #ffffff;
-      user-select: all;
+    .code-header { font-size: 13px; color: #cbd5e1; margin-bottom: 10px; }
+    .code-display {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px dashed rgba(148, 163, 184, 0.45);
+      margin-bottom: 12px;
+      min-height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+    }
+    .copy-btn {
+      padding: 9px 18px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
     }
     .status-note {
-      font-size: 13px; color: #f3f4f6; line-height: 1.65; margin-top: 10px;
+      margin-top: 10px;
+      font-size: 13px;
+      color: #fbbf24;
+      min-height: 18px;
     }
-    .steps-list {
-      margin-top: 10px; padding-right: 18px; display: flex; flex-direction: column; gap: 8px;
-      font-size: 13px; color: #f3f4f6; line-height: 1.6;
+    .steps {
+      padding-right: 18px;
+      font-size: 13px;
+      color: #cbd5e1;
+      line-height: 1.8;
     }
-
-    .subbots-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
-    .subbot-card {
-      background: rgba(24, 26, 31, 0.42); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-      border: 1px solid rgba(255, 255, 255, 0.24); border-radius: 14px; padding: 14px;
-      display: flex; justify-content: space-between; align-items: center; gap: 10px;
-    }
-    .subbot-card strong { display: block; font-size: 14px; color: #ffffff; }
-    .subbot-card span { display: block; font-size: 12px; color: #e5e7eb; margin-top: 3px; }
-    .small-btn {
-      padding: 8px 11px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.28);
-      font-size: 12px; font-weight: 700; cursor: pointer;
-      background: rgba(75, 85, 99, 0.62); color: #ffffff;
-    }
-    .small-btn:hover { background: rgba(107, 114, 128, 0.8); }
   </style>
 </head>
 <body>
-  <div class="bg-video-wrap" id="bgVideoWrap">
-    <video id="bgVideo" autoplay loop muted playsinline preload="auto" poster="bg.jpg">
-      <source src="./bg-video.mp4" type="video/mp4" />
-    </video>
-  </div>
-  <div class="bg-overlay"></div>
-
-  <div class="container">
-    <div class="glass-box top-bar">
-      <div>
-        <h1>تنصيب بوت واتساب — ريزي (Reze)</h1>
-        <p>أدخل رقمك برمز الدولة لطلب كود الربط وتنصيب بوت فرعي</p>
-      </div>
-      <div class="nav-group">
-        
-        
-        
-      </div>
+  <div class="wrap">
+    <div class="card">
+      <h1>تنصيب بوت واتساب — ريزي (Reze)</h1>
+      <p class="sub">أدخل رقمك برمز الدولة لطلب كود الربط وتنصيب بوت فرعي</p>
     </div>
 
-    <div class="glass-box panel">
-      <h2 class="section-title" style="margin-top:0">ربط رقم جديد ببوت ريزي</h2>
-
-      <form id="pairForm">
-        <div class="form-grid">
-          <div class="field-group">
-            <label for="countryCode">رمز الدولة</label>
-            <select id="countryCode">
-              <option value="20" selected>مصر (+20)</option>
-              <option value="966">السعودية (+966)</option>
-              <option value="971">الإمارات (+971)</option>
-              <option value="965">الكويت (+965)</option>
-              <option value="974">قطر (+974)</option>
-              <option value="212">المغرب (+212)</option>
-              <option value="213">الجزائر (+213)</option>
-              <option value="964">العراق (+964)</option>
-              <option value="962">الأردن (+962)</option>
-              <option value="other">رمز آخر (اكتبه مع الرقم)</option>
-            </select>
-          </div>
-
-          <div class="field-group">
-            <label for="phoneNumber">رقم الهاتف (بالأرقام فقط بدون أصفار بادئة)</label>
-            <input type="tel" id="phoneNumber" placeholder="مثال: 1501728183" required />
-          </div>
+    <div class="card">
+      <div class="sec-title">ربط رقم جديد ببوت ريزي</div>
+      <form id="pairForm" autocomplete="off">
+        <div class="field">
+          <label for="countryCode">رمز الدولة</label>
+          <select id="countryCode">
+            <option value="20">مصر (+20)</option>
+            <option value="966">السعودية (+966)</option>
+            <option value="971">الإمارات (+971)</option>
+            <option value="212">المغرب (+212)</option>
+            <option value="213">الجزائر (+213)</option>
+            <option value="216">تونس (+216)</option>
+            <option value="">رمز آخر (اكتبه مع الرقم)</option>
+          </select>
         </div>
 
-        <div class="action-row">
-          <button type="submit" class="gray-btn" id="requestCodeBtn">إرسال وطلب كود الربط</button>
+        <div class="field">
+          <label for="phoneNumber">رقم الهاتف (بالأرقام فقط بدون أصفار بادئة)</label>
+          <input type="tel" id="phoneNumber" placeholder="مثال: 1501728183" required />
         </div>
+
+        <button type="submit" class="btn" id="requestCodeBtn">إرسال وطلب كود الربط</button>
       </form>
 
       <div class="code-box" id="codeBox">
-        <div id="codeHeader" style="font-size:14px; font-weight:700;">كود الربط الخاص برقمك:</div>
-        <div class="pairing-code" id="pairingCodeDisplay"></div>
-        <div class="action-row" style="margin-top:8px;">
-          <button type="button" class="gray-btn" onclick="copyPairingCode()">نسخ الكود</button>
-        </div>
+        <div class="code-header" id="codeHeader">كود الربط:</div>
+        <div class="code-display" id="pairingCodeDisplay"></div>
+        <button type="button" class="copy-btn" id="copyCodeBtn" onclick="copyPairingCode()">نسخ الكود</button>
         <div class="status-note" id="codeStatusNote"></div>
       </div>
     </div>
 
-    <div class="glass-box panel">
-      <h2 class="section-title" style="margin-top:0">خطوات ربط الكود في واتساب</h2>
-      <ol class="steps-list">
-        <li>اربط البوت الأساسي <strong>Reze</strong> أولاً، ثم اكتب رمز الدولة ورقم الهاتف واضغط <strong>«إرسال وطلب كود الربط»</strong>.</li>
-        <li>افتح تطبيق واتساب على الهاتف المراد ربطه كـ بوت فرعي → <strong>الأجهزة المرتبطة</strong> → <strong>ربط جهاز</strong> → <strong>الربط برقم الهاتف</strong>.</li>
-        <li>أدخل الكود <strong>REZE1234</strong> في واتساب؛ وبمجرد اكتمال الربط يقوم البوت الأساسي بتسجيل البوت الفرعي بـ <strong>ID</strong> تلقائياً.</li>
+    <div class="card">
+      <div class="sec-title">خطوات ربط الكود في واتساب</div>
+      <ol class="steps">
+        <li>اربط البوت الأساسي Reze أولاً، ثم اكتب رمز الدولة ورقم الهاتف واضغط «إرسال وطلب كود الربط».</li>
+        <li>افتح تطبيق واتساب على الهاتف المراد ربطه كـ بوت فرعي → الأجهزة المرتبطة → ربط جهاز → الربط برقم الهاتف.</li>
+        <li>أدخل الكود الذي يظهر لك في واتساب.</li>
       </ol>
     </div>
-
-    <h2 class="section-title">البوتات الفرعية المسجلة</h2>
-    <div class="subbots-list" id="subbotsList"></div>
   </div>
 
   <script>
-    (function ensureBgVideo() {
-      const v = document.getElementById("bgVideo");
-      if (!v) return;
-      v.muted = true;
-      const tryPlay = () => v.play().catch(() => {});
-      tryPlay();
-      document.addEventListener("touchstart", tryPlay, { once: true, passive: true });
-      document.addEventListener("click", tryPlay, { once: true, passive: true });
-    })();
-
-    const SUBBOT_PAIR_CODE = "";
     const DEFAULT_SERVER_URL = "https://bernard-donna-comparison-charged.trycloudflare.com";
-    const SUBBOTS_KEY = "reze_subbots_v2";
-
     const pairForm = document.getElementById("pairForm");
     const countryCodeEl = document.getElementById("countryCode");
     const phoneNumberEl = document.getElementById("phoneNumber");
-    const codeBox = document.getElementById("codeBox");
-    const codeHeader = document.getElementById("codeHeader");
-    const pairingCodeDisplay = document.getElementById("pairingCodeDisplay");
-    const codeStatusNote = document.getElementById("codeStatusNote");
-    const subbotsListEl = document.getElementById("subbotsList");
+    const codeBoxEl = document.getElementById("codeBox");
+    const codeHeaderEl = document.getElementById("codeHeader");
+    const pairingCodeDisplayEl = document.getElementById("pairingCodeDisplay");
+    const codeStatusNoteEl = document.getElementById("codeStatusNote");
+    const copyCodeBtnEl = document.getElementById("copyCodeBtn");
+
+    let savedPhoneValue = "";
+
+    phoneNumberEl.addEventListener("input", function () {
+      savedPhoneValue = phoneNumberEl.value;
+    });
+
+    function keepPhoneIntact() {
+      if (!phoneNumberEl.value && savedPhoneValue) {
+        phoneNumberEl.value = savedPhoneValue;
+      }
+    }
 
     function normalizePhone(cc, rawPhone) {
-      let digits = (rawPhone || "").replace(/\D+/g, "");
-      if (cc !== "other") {
-        digits = digits.replace(/^0+/, "");
-        if (!digits.startsWith(cc)) {
-          digits = cc + digits;
-        }
+      const cleanNum = String(rawPhone || "").replace(/\D+/g, "").replace(/^0+/, "");
+      const cleanCc = String(cc || "").replace(/\D+/g, "");
+      if (!cleanNum) return "";
+      if (!cleanCc || cleanNum.startsWith(cleanCc)) return cleanNum;
+      return cleanCc + cleanNum;
+    }
+
+    function extractCode(payload) {
+      if (!payload || typeof payload !== "object") return "";
+      const direct = payload.code || payload.pairingCode || payload.pairCode || payload.result;
+      if (typeof direct === "string" && direct.trim()) return direct.trim();
+      if (payload.data && typeof payload.data === "object") {
+        const nested = payload.data.code || payload.data.pairingCode || payload.data.pairCode;
+        if (typeof nested === "string" && nested.trim()) return nested.trim();
       }
-      return digits;
+      return "";
     }
 
-    function getSubbots() {
-      try { return JSON.parse(localStorage.getItem(SUBBOTS_KEY) || "[]"); }
-      catch { return []; }
-    }
-
-    function setSubbots(list) {
-      localStorage.setItem(SUBBOTS_KEY, JSON.stringify(list));
-      renderSubbots();
-    }
-
-    function upsertRegisteredSubbot(entry) {
-      if (!entry || !entry.id || !entry.phone) return;
-      const list = getSubbots().filter(b => b.id !== entry.id && b.phone !== entry.phone);
-      list.unshift({
-        id: String(entry.id),
-        phone: String(entry.phone),
-        code: SUBBOT_PAIR_CODE,
-        status: "مسجل في البوت الأساسي"
-      });
-      setSubbots(list);
-    }
-
-    function renderSubbots() {
-      const list = getSubbots();
-      if (!list.length) {
-        subbotsListEl.innerHTML = '<div class="status-note">لا توجد بوتات فرعية مسجلة بـ ID في البوت الأساسي حتى الآن.</div>';
-        return;
+    window.copyPairingCode = function () {
+      const code = (pairingCodeDisplayEl.textContent || "").trim();
+      if (!code || code === "جاري الطلب...") return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).catch(function () {});
       }
-      subbotsListEl.innerHTML = list.map((bot, idx) => `
-        <div class="subbot-card">
-          <div>
-            <strong>ID: ${bot.id}</strong>
-            <span>+${bot.phone} • الكود: ${bot.code} • ${bot.status}</span>
-          </div>
-          <button type="button" class="small-btn" onclick="removeSubbot(${idx})">حذف</button>
-        </div>
-      `).join("");
-    }
-
-    window.removeSubbot = function(idx) {
-      const list = getSubbots();
-      list.splice(idx, 1);
-      setSubbots(list);
+      copyCodeBtnEl.textContent = "تم النسخ";
+      setTimeout(function () {
+        copyCodeBtnEl.textContent = "نسخ الكود";
+      }, 1500);
     };
 
-    window.copyPairingCode = function() {
-      const code = pairingCodeDisplay.textContent.trim();
-      if (!code) return;
-      navigator.clipboard?.writeText(code).then(() => {
-        void(0);
-      }).catch(() => {
-        void(0);
-      });
-    };
+    pairForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+      if (phoneNumberEl.value) {
+        savedPhoneValue = phoneNumberEl.value;
+      }
+      keepPhoneIntact();
 
-    async function requestMainBotPair(baseUrl, phone) {
-  const cleanBase = String(baseUrl || DEFAULT_SERVER_URL || "").replace(/\/+$/, "");
-  const cleanPhone = String(phone || "").replace(/[^0-9]/g, "");
-  let lastError = "تعذر الاتصال بالسيرفر، تأكد من تشغيل البوت والـ tunnel.";
+      const fullPhone = normalizePhone(countryCodeEl.value, phoneNumberEl.value || savedPhoneValue);
+      codeBoxEl.style.display = "block";
+      codeStatusNoteEl.textContent = "";
 
-  if (!cleanBase || !cleanPhone) {
-    return { ok: false, reason: "الرابط أو رقم الهاتف غير مكتمل." };
-  }
-
-  try {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 25000);
-    const url = `${cleanBase}/api/added?number=${encodeURIComponent(cleanPhone)}`;
-    const res = await xhrJsonRequest(url, 15000).catch(function() { return typeof fetchJsonp === "function" ? fetchJsonp(url, 15000) : Promise.reject(new Error("Connection failed")); }).catch(function() { return typeof fetchJsonp === "function" ? fetchJsonp(url, 15000) : Promise.reject(new Error("Connection failed")); });
-    clearTimeout(timer);
-
-    const rawText = await res.text();
-    let data = {};
-    try {
-      data = JSON.parse(rawText);
-    } catch {
-      lastError = "السيرفر رجّع رد غير JSON (HTTP " + res.status + "): " + rawText.slice(0, 80);
-      return { ok: false, reason: lastError };
-    }
-
-    const generatedCode =
-      data?.code ||
-      data?.pairingCode ||
-      data?.pairCode ||
-      data?.id ||
-      data?.subbotId ||
-      data?.subbot_id ||
-      null;
-
-    if (generatedCode) {
-      return {
-        ok: true,
-        id: generatedCode,
-        code: generatedCode,
-        message: data?.message || ""
-      };
-    }
-
-    if (data?.mainBotConnected === false || data?.connected === false) {
-      return {
-        ok: false,
-        reason: data?.error || data?.message || "البوت الأساسي غير متصل بسيرفر نشط حالياً."
-      };
-    }
-
-    if (data?.error || data?.message) {
-      return {
-        ok: false,
-        reason: data.error || data.message
-      };
-    }
-
-    return {
-      ok: false,
-      reason: "تم الوصول للسيرفر (HTTP " + res.status + ") لكن لم يرجع كود."
-    };
-  } catch (err) {
-    if (err?.name === "AbortError") {
-      return { ok: false, reason: "انتهت مهلة الانتظار (25s) بسبب بطء النفق." };
-    }
-    return {
-      ok: false,
-      reason: "خطأ شبكة/اتصال: " + (err?.message || "فشل fetch")
-    };
-  }
-}
-
-pairForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const fullPhone = normalizePhone(countryCodeEl.value, phoneNumberEl.value);
-      if (fullPhone.length < 8) {
-        void(0);
+      if (!fullPhone) {
+        pairingCodeDisplayEl.textContent = "";
+        codeStatusNoteEl.textContent = "من فضلك اكتب رقم هاتف صحيح";
         return;
       }
 
-      codeBox.style.display = "block";
-      pairingCodeDisplay.textContent = "جاري الطلب...";
-      codeHeader.textContent = `جاري التحقق من البوت الأساسي للرقم +${fullPhone}...`;
-      codeStatusNote.textContent = "";
+      codeHeaderEl.textContent = "جاري الطلب للرقم +" + fullPhone + "...";
+      pairingCodeDisplayEl.textContent = "جاري الطلب...";
 
-      if (!DEFAULT_SERVER_URL) {
-        codeHeader.textContent = `البوت الأساسي غير مربوط بسيرفر — الكود المعتمد: ${SUBBOT_PAIR_CODE}`;
-        codeStatusNote.textContent = "لا يمكن إتمام ربط فعلي أو تسجيل ID للبوت الفرعي قبل ربط وتشغيل البوت الأساسي وتوصيله بسيرفر Reze.";
-        return;
-      }
-
-      const result = await requestMainBotPair(DEFAULT_SERVER_URL, fullPhone);
-      if (!result.ok) {
-        codeHeader.textContent = `تعذر الربط للرقم +${fullPhone} — الكود المعتمد: ${SUBBOT_PAIR_CODE}`;
-        codeStatusNote.textContent = result.reason;
-        return;
-      }
-
-      if (result.id) {
-        upsertRegisteredSubbot({ id: result.id, phone: fullPhone });
-        codeHeader.textContent = `تم الربط وتسجيل البوت الفرعي (ID: ${result.id}) — الكود: ${SUBBOT_PAIR_CODE}`;
-      } else {
-        codeHeader.textContent = `طلب الربط قيد التنفيذ للرقم +${fullPhone} — الكود: ${SUBBOT_PAIR_CODE}`;
-      }
-      codeStatusNote.textContent = result.message;
-    });
-
-    renderSubbots();
-  
-function fetchJsonp(url, timeoutMs = 12000) {
-  return new Promise((resolve, reject) => {
-    const cbName = "__rezeJsonp_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
-    const script = document.createElement("script");
-    const timer = setTimeout(() => {
-      cleanup();
-      reject(new Error("JSONP timeout"));
-    }, timeoutMs);
-    function cleanup() {
-      clearTimeout(timer);
-      if (script.parentNode) script.parentNode.removeChild(script);
-      try { delete window[cbName]; } catch (_) { window[cbName] = undefined; }
-    }
-    window[cbName] = (data) => {
-      cleanup();
-      resolve(data);
-    };
-    const sep = url.includes("?") ? "&" : "?";
-    script.src = url + sep + "callback=" + encodeURIComponent(cbName);
-    script.onerror = () => {
-      cleanup();
-      reject(new Error("JSONP script error"));
-    };
-    document.body.appendChild(script);
-  });
-}
-
-function xhrJsonRequest(url, 15000).catch(function() { return typeof fetchJsonp === "function" ? fetchJsonp(url, 15000) : Promise.reject(new Error("Connection failed")); }).catch(function() { return typeof fetchJsonp === "function" ? fetchJsonp(url, 15000) : Promise.reject(new Error("Connection failed")); }) {
-  return new Promise(function(resolve, reject) {
-    try {
-      var xhr = new XMLHttpRequest();
+      const url = DEFAULT_SERVER_URL.replace(/\/+$/, "") + "/api/added?number=" + encodeURIComponent(fullPhone);
+      const xhr = new XMLHttpRequest();
       xhr.open("GET", url, true);
-      xhr.timeout = timeoutMs || 15000;
-      xhr.setRequestHeader("Accept", "application/json");
-      xhr.onload = function() {
+      xhr.timeout = 20000;
+
+      xhr.onload = function () {
+        keepPhoneIntact();
         if (xhr.status >= 200 && xhr.status < 300) {
-          try { resolve(JSON.parse(xhr.responseText)); } catch (e) { reject(new Error("Invalid JSON")); }
+          try {
+            const data = JSON.parse(xhr.responseText || "{}");
+            const code = extractCode(data);
+            if (code) {
+              codeHeaderEl.textContent = "كود الربط للرقم +" + fullPhone;
+              pairingCodeDisplayEl.textContent = code;
+              codeStatusNoteEl.textContent = "";
+            } else {
+              pairingCodeDisplayEl.textContent = "";
+              codeStatusNoteEl.textContent = data.message || data.reason || "لم يرجع البوت كوداً";
+            }
+          } catch (err) {
+            pairingCodeDisplayEl.textContent = "";
+            codeStatusNoteEl.textContent = "استجابة غير متوقعة من السيرفر";
+          }
         } else {
-          reject(new Error("HTTP " + xhr.status));
+          pairingCodeDisplayEl.textContent = "";
+          codeStatusNoteEl.textContent = "خطأ من السيرفر (HTTP " + xhr.status + ")";
         }
       };
-      xhr.ontimeout = function() { reject(new Error("XHR timeout")); };
-      xhr.onerror = function() { reject(new Error("XHR network error")); };
+
+      xhr.ontimeout = function () {
+        keepPhoneIntact();
+        pairingCodeDisplayEl.textContent = "";
+        codeStatusNoteEl.textContent = "انتهى وقت الطلب";
+      };
+
+      xhr.onerror = function () {
+        keepPhoneIntact();
+        pairingCodeDisplayEl.textContent = "";
+        codeStatusNoteEl.textContent = "تعذر الاتصال بالسيرفر";
+      };
+
       xhr.send();
-    } catch (err) { reject(err); }
-  });
-}
-
-</script>
-
-
-
-
-<script>
-(function(){
-  window.alert = function(){};
-  var hideNav = ["الرئيسية","قسم الانمي","قسم الأنمي","قسم المانغا"];
-  var lockedPhone = "";
-  var sending = false;
-
-  function getPhoneEl() { return document.getElementById("phoneNumber"); }
-  function getCountryEl() { return document.getElementById("countryCode"); }
-  function getFormEl() { return document.getElementById("pairForm"); }
-  function getDispEl() { return document.getElementById("pairingCodeDisplay"); }
-  function getHdrEl() { return document.getElementById("codeHeader"); }
-  function getStatusEl() { return document.getElementById("codeStatusNote"); }
-  function getBoxEl() { return document.getElementById("codeBox"); }
-
-  function buildFullPhone() {
-    var pEl = getPhoneEl();
-    var cEl = getCountryEl();
-    var rawNum = (pEl && pEl.value ? pEl.value : lockedPhone || "").replace(/\D+/g, "").replace(/^0+/, "");
-    if (!rawNum) return "";
-    var cc = cEl ? String(cEl.value || "").replace(/\D+/g, "") : "";
-    if (!cc || rawNum.indexOf(cc) === 0) return rawNum;
-    return cc + rawNum;
-  }
-
-  function restorePhoneIfCleared() {
-    var pEl = getPhoneEl();
-    if (!pEl) return;
-    if (pEl.value && pEl.value.trim()) {
-      lockedPhone = pEl.value.trim();
-    } else if (lockedPhone && document.activeElement !== pEl) {
-      pEl.value = lockedPhone;
-    }
-  }
-
-  function sendPairRequest() {
-    if (sending) return;
-    restorePhoneIfCleared();
-    var fullPhone = buildFullPhone();
-    var box = getBoxEl();
-    var disp = getDispEl();
-    var hdr = getHdrEl();
-    var st = getStatusEl();
-
-    if (!fullPhone) {
-      if (box) box.style.display = "block";
-      if (st) st.textContent = "Enter phone number first";
-      return;
-    }
-
-    sending = true;
-    if (box) box.style.display = "block";
-    if (disp) disp.textContent = "جاري الطلب...";
-    if (hdr) hdr.textContent = "Requesting code for +" + fullPhone + "...";
-    if (st) st.textContent = "";
-
-    var baseUrl = (typeof DEFAULT_SERVER_URL !== "undefined" && DEFAULT_SERVER_URL)
-      ? String(DEFAULT_SERVER_URL).replace(/\/+$/, "")
-      : "https://bernard-donna-comparison-charged.trycloudflare.com";
-
-    var url = baseUrl + "/api/added?number=" + encodeURIComponent(fullPhone);
-    var xhr = new XMLHttpRequest();
-    xhr.open("GET", url, true);
-    xhr.timeout = 20000;
-    xhr.setRequestHeader("Accept", "application/json");
-
-    xhr.onload = function() {
-      sending = false;
-      restorePhoneIfCleared();
-      if (xhr.status >= 200 && xhr.status < 300) {
-        try {
-          var data = JSON.parse(xhr.responseText || "{}");
-          var code = data.code || data.pairingCode || (data.data && (data.data.code || data.data.pairingCode)) || "";
-          if (code) {
-            if (disp) disp.textContent = String(code).trim();
-            if (hdr) hdr.textContent = "Code (" + String(code).trim() + ") for +" + fullPhone;
-            if (st) st.textContent = "";
-          } else {
-            if (disp) disp.textContent = "";
-            if (st) st.textContent = data.message || data.reason || "No code returned";
-          }
-        } catch (e) {
-          if (disp) disp.textContent = "";
-          if (st) st.textContent = "Invalid server response";
-        }
-      } else {
-        if (disp) disp.textContent = "";
-        if (st) st.textContent = "HTTP " + xhr.status;
-      }
-    };
-
-    xhr.ontimeout = function() {
-      sending = false;
-      restorePhoneIfCleared();
-      if (disp) disp.textContent = "";
-      if (st) st.textContent = "Request timeout";
-    };
-
-    xhr.onerror = function() {
-      sending = false;
-      restorePhoneIfCleared();
-      if (disp) disp.textContent = "";
-      if (st) st.textContent = "Network / tunnel error";
-    };
-
-    try {
-      xhr.send();
-    } catch (e) {
-      sending = false;
-      restorePhoneIfCleared();
-      if (disp) disp.textContent = "";
-      if (st) st.textContent = e.message || "Send failed";
-    }
-  }
-
-  var pInput = getPhoneEl();
-  if (pInput) {
-    pInput.addEventListener("input", function() {
-      if (pInput.value && pInput.value.trim()) lockedPhone = pInput.value.trim();
     });
-  }
-
-  var fEl = getFormEl();
-  if (fEl) {
-    fEl.addEventListener("submit", function(e) {
-      e.preventDefault();
-      e.stopPropagation();
-      restorePhoneIfCleared();
-      sendPairRequest();
-      return false;
-    }, true);
-  }
-
-  document.addEventListener("click", function(e) {
-    var btn = e.target && e.target.closest ? e.target.closest("button") : null;
-    if (!btn) return;
-    var txt = (btn.textContent || "").trim();
-    if (btn.id === "requestCodeBtn" || /إرسال|طلبs*كود/i.test(txt)) {
-      e.preventDefault();
-      e.stopPropagation();
-      restorePhoneIfCleared();
-      sendPairRequest();
-    }
-  }, true);
-
-  setInterval(function() {
-    restorePhoneIfCleared();
-    document.querySelectorAll("a, button").forEach(function(el) {
-      var t = (el.textContent || "").trim();
-      if (hideNav.indexOf(t) !== -1) el.style.display = "none";
-    });
-    document.querySelectorAll("button").forEach(function(btn) {
-      if (((btn.textContent || "").trim()) === "نسخ الكود") {
-        btn.onclick = function(e) {
-          if (e) { e.preventDefault(); e.stopPropagation(); }
-          var d = getDispEl();
-          var val = d ? (d.textContent || "").trim() : "";
-          if (val && val !== "جاري الطلب..." && navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(val).catch(function(){});
-          }
-          btn.textContent = "تم النسخ";
-          setTimeout(function() { btn.textContent = "نسخ الكود"; }, 1500);
-          return false;
-        };
-      }
-    });
-  }, 250);
-})();
-</script>
+  </script>
 </body>
 </html>
