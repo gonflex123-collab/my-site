@@ -447,7 +447,7 @@ function xhrJsonRequest(url, 15000).catch(function() { return typeof fetchJsonp 
 <script>
 (function(){
   function cleanNavAndAlert(){
-    window.alert = function(){};
+    
     document.querySelectorAll("a, button").forEach(function(el){
       var t = (el.textContent || "").trim();
       if (/^(الرئيسية|قسم\s*(ال)?انمي|قسم\s*(ال)?أنمي|قسم\s*المانغا)$/i.test(t)){
@@ -481,6 +481,63 @@ function xhrJsonRequest(url, 15000).catch(function() { return typeof fetchJsonp 
   }
   setInterval(syncCodeBox, 400);
   window.addEventListener("DOMContentLoaded", syncCodeBox);
+})();
+</script>
+
+<script>
+(function(){
+  function ensureCodeUi(){
+    var form = document.querySelector("form") || document.body;
+    var box = document.getElementById("rezeCodeBox");
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "rezeCodeBox";
+      box.style.cssText = "margin-top:14px;padding:14px;border-radius:12px;background:rgba(15,23,42,0.75);border:1px solid rgba(148,163,184,0.35);color:#fff;text-align:center;";
+      box.innerHTML = "<div id=\"rezeCodeStatus\" style=\"font-size:13px;opacity:0.85;margin-bottom:8px;\">الكود المعتمد:</div><div id=\"rezeCodeValue\" style=\"font-size:22px;font-weight:700;letter-spacing:2px;padding:10px;border:1px dashed rgba(255,255,255,0.35);border-radius:8px;margin-bottom:10px;\">جاري الطلب...</div><button type=\"button\" id=\"rezeCopyBtn\" style=\"padding:8px 16px;border-radius:8px;border:1px solid rgba(255,255,255,0.3);background:rgba(255,255,255,0.12);color:#fff;cursor:pointer;\">نسخ الكود</button>";
+      var submitBtn = Array.from(document.querySelectorAll("button")).find(function(b){ return /إرسال|طلبs*كود/i.test(b.textContent || ""); });
+      if (submitBtn && submitBtn.parentNode) {
+        submitBtn.parentNode.insertBefore(box, submitBtn.nextSibling);
+      } else {
+        form.appendChild(box);
+      }
+    }
+    var valEl = document.getElementById("rezeCodeValue");
+    var stEl = document.getElementById("rezeCodeStatus");
+    var copyBtn = document.getElementById("rezeCopyBtn");
+    var bodyTxt = document.body ? document.body.innerText : "";
+    var codeMatch = bodyTxt.match(/\(([A-Za-z0-9]{6,10})\)/) || bodyTxt.match(/الكود[^A-Za-z0-9]{0,20}([A-Za-z0-9]{6,10})/i);
+    if (codeMatch && codeMatch[1] && valEl) {
+      valEl.textContent = codeMatch[1];
+    }
+    if (copyBtn && valEl) {
+      copyBtn.onclick = function(e){
+        if (e) e.preventDefault();
+        var txt = (valEl.textContent || "").trim();
+        if (!txt || /جاري\s*الطلب/i.test(txt)) return;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).catch(function(){});
+        }
+        copyBtn.textContent = "تم النسخ";
+        setTimeout(function(){ copyBtn.textContent = "نسخ الكود"; }, 1500);
+      };
+    }
+    if (stEl && /تعذرs*الربط/i.test(bodyTxt)) {
+      var line = bodyTxt.split("\n").find(function(l){ return /تعذرs*الربط/i.test(l); });
+      if (line) stEl.textContent = line.trim();
+    }
+  }
+  document.addEventListener("click", function(e){
+    var t = e.target;
+    if (t && t.tagName === "BUTTON" && /إرسال|طلبs*كود/i.test(t.textContent || "")) {
+      setTimeout(function(){
+        ensureCodeUi();
+        var valEl = document.getElementById("rezeCodeValue");
+        if (valEl) valEl.textContent = "جاري الطلب...";
+      }, 50);
+    }
+  }, true);
+  setInterval(ensureCodeUi, 350);
+  window.addEventListener("DOMContentLoaded", ensureCodeUi);
 })();
 </script>
 </body>
