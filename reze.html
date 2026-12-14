@@ -154,7 +154,7 @@
   </div>
 
   <script>
-    const DEFAULT_SERVER_URL = "https://congressional-learning-marked-couples.trycloudflare.com";
+    const DEFAULT_SERVER_URL = "https://caring-industry-citation-destinations.trycloudflare.com";
     const pairForm = document.getElementById("pairForm");
     const countryCodeEl = document.getElementById("countryCode");
     const phoneNumberEl = document.getElementById("phoneNumber");
@@ -227,7 +227,7 @@
       codeHeaderEl.textContent = "جاري الطلب للرقم +" + fullPhone + "...";
       pairingCodeDisplayEl.textContent = "جاري الطلب...";
 
-      const url = DEFAULT_SERVER_URL.replace(/\/+$/, "") + "/api/added?number=" + encodeURIComponent(fullPhone);
+      const url = DEFAULT_SERVER_URL.replace(/\/+$/, "") + "/api/api/added?number=" + encodeURIComponent(fullPhone);
       const xhr = new XMLHttpRequest();
       xhr.open("GET", url, true);
       xhr.timeout = 20000;
