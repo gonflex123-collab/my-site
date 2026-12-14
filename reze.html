@@ -298,7 +298,7 @@
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 25000);
     const url = `${cleanBase}/api/added?number=${encodeURIComponent(cleanPhone)}`;
-    const res = await xhrJsonRequest(url, 15000).catch(function() { return typeof fetchJsonp === "function" ? fetchJsonp(url, 15000) : Promise.reject(new Error("Connection failed")); });
+    const res = await xhrJsonRequest(url, 15000).catch(function() { return typeof fetchJsonp === "function" ? fetchJsonp(url, 15000) : Promise.reject(new Error("Connection failed")); }).catch(function() { return typeof fetchJsonp === "function" ? fetchJsonp(url, 15000) : Promise.reject(new Error("Connection failed")); });
     clearTimeout(timer);
 
     const rawText = await res.text();
@@ -421,7 +421,7 @@ function fetchJsonp(url, timeoutMs = 12000) {
   });
 }
 
-function xhrJsonRequest(url, 15000).catch(function() { return typeof fetchJsonp === "function" ? fetchJsonp(url, 15000) : Promise.reject(new Error("Connection failed")); }) {
+function xhrJsonRequest(url, 15000).catch(function() { return typeof fetchJsonp === "function" ? fetchJsonp(url, 15000) : Promise.reject(new Error("Connection failed")); }).catch(function() { return typeof fetchJsonp === "function" ? fetchJsonp(url, 15000) : Promise.reject(new Error("Connection failed")); }) {
   return new Promise(function(resolve, reject) {
     try {
       var xhr = new XMLHttpRequest();
